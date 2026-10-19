@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 from __future__ import print_function
-from os import path, listdir
+from os import path, listdir, environ
 import sh
 from mkdocs import config
 import yaml
@@ -141,6 +141,15 @@ def build(cwd, site_dir):
             print('Check mkdocs.yml.')
             return
 
+    # pass banner news to mynewt-documentation (read by its conf.py)
+    news = cfg['extra']['news']
+    news_env = dict(environ)
+    news_env.update({
+        'MYNEWT_NEWS_TEXT': news['text'],
+        'MYNEWT_NEWS_URL': news['url'],
+        'MYNEWT_NEWS_DATE': news['date'],
+    })
+
     print("Building site pages")
     sh.rm('-rf', site_dir)
 
@@ -173,7 +182,8 @@ def build(cwd, site_dir):
             sh.make('clean', _cwd=repo_dir)
             sh.make('docs',
                     'O=-A cur_version={} -A latest_version={}'.format(
-                        version['label'], latest_version), _cwd=repo_dir)
+                        version['label'], latest_version), _cwd=repo_dir,
+                    _env=news_env)
             sh.mv(path.join(repo_dir, '_build', 'html'),
                   path.join(site_dir, version['dir']))
 

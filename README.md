@@ -65,6 +65,8 @@ NOTE: Skip these steps if you are just refreshing the current documentation or s
     - And that should probably not change.
 1. Add a new _stanza_ in `custom-theme/choose_doc_version.html` for the new version.
 1. Add a link to `docs/documentation.md` for the new version.
+1. Update `news.yml` to announce the release. This is
+   the "Latest News" in the banner of both site and documentation pages.
 1. Add a _Disallow_ section to `extras/robots.txt` for the new version so that
    these documents do not appear in search results before the latest docs.
 1. Commit these changes.
