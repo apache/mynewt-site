@@ -14,13 +14,11 @@ dependent_repos = ['mynewt-documentation'] + revisioned_repos[:]
 
 BSP_DIR = "hw/bsp"
 BSP_ARCH_NAMES = {
-    'arc': 'ARC',
     'cortex_m0': 'Cortex-M0',
     'cortex_m3': 'Cortex-M3',
     'cortex_m33': 'Cortex-M33',
     'cortex_m4': 'Cortex-M4',
     'cortex_m7': 'Cortex-M7',
-    'mips': 'MIPS',
     'pic32': 'PIC32',
     'rv32imac': 'RISC-V',
 }
