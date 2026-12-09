@@ -66,7 +66,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released (July 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -415,7 +417,7 @@ project’s yml file which relies on apache-mynewt-core:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>install
 <span class="go">Downloading repository description for apache-mynewt-core... success!</span>
 <span class="go">Downloading repository incubator-mynewt-core (branch: develop) at https://github.com/apache/incubator-mynewt-core.git</span>
-<span class="go">Cloning into &#39;/var/folders/7l/7b3w9m4n2mg3sqmgw2q1b9p80000gn/T/newt-repo814721459&#39;...</span>
+<span class="go">Cloning into '/var/folders/7l/7b3w9m4n2mg3sqmgw2q1b9p80000gn/T/newt-repo814721459'...</span>
 <span class="go">remote: Counting objects: 17601, done.</span>
 <span class="go">remote: Compressing objects: 100% (300/300), done.</span>
 <span class="go">remote: Total 17601 (delta 142), reused 0 (delta 0), pack-reused 17284</span>
@@ -448,9 +450,151 @@ specifier.  As an example, the apps/blinky application has the following depende
 the build system to look in the base directory of repos/apache-mynewt-core for the <code class="docutils literal notranslate"><span class="pre">kernel/os</span></code>, <code class="docutils literal notranslate"><span class="pre">hw/hal</span></code>, and <code class="docutils literal notranslate"><span class="pre">sys/console/full</span></code> packages.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>more<span class="w"> </span>apps/blinky/pkg.yml
 <span class="go">pkg.deps:</span>
-<span class="go">  - &quot;@apache-mynewt-core/kernel/os&quot;</span>
-<span class="go">  - &quot;@apache-mynewt-core/hw/hal&quot;</span>
-<span class="go">  - &quot;@apache-mynewt-core/sys/console/full&quot;</span>
+<span class="go">  - "@apache-mynewt-core/kernel/os"</span>
+<span class="go">  - "@apache-mynewt-core/hw/hal"</span>
+<span class="go">  - "@apache-mynewt-core/sys/console/full"</span>
+</pre></div>
+</div>
+</section>
+<section id="local-project-overrides">
+<h2>Local Project Overrides<a class="headerlink" href="#local-project-overrides" title="Link to this heading">¶</a></h2>
+<p>Settings from project.yml can be overridden locally, without modifying the file itself, by creating a
+<code class="docutils literal notranslate"><span class="pre">local.project.yml</span></code> file next to it. The file is intended to be kept out of version control (e.g. added to
+<code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>) and is always loaded after project.yml. When it is present, newt prints
+<code class="docutils literal notranslate"><span class="pre">Using</span> <span class="pre">local</span> <span class="pre">project</span> <span class="pre">overrides</span> <span class="pre">from</span> <span class="pre">local.project.yml</span></code>.</p>
+<p>The file uses the same syntax as project.yml. By default, each setting is merged into the corresponding setting from
+project.yml:</p>
+<ul class="simple">
+<li><p>maps (e.g. <code class="docutils literal notranslate"><span class="pre">repository.&lt;name&gt;</span></code>) are merged per key, so only the specified fields are added or replaced,</p></li>
+<li><p>sequences (e.g. <code class="docutils literal notranslate"><span class="pre">project.repositories.allowed</span></code>) are appended to,</p></li>
+<li><p>other values are replaced.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The setting name suffixes described below are intended only for local.project.yml. They are used to modify
+settings from project.yml and are not meant to be used in project.yml itself.</p>
+</div>
+<p>A setting that does not exist in project.yml is simply added. To change this behavior, one of the following suffixes
+can be appended to a setting name:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;setting&gt;.OVERWRITE</span></code> - replaces the whole value instead of merging into it, the same way as in other YAML
+files,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;setting&gt;.REMOVE</span></code> - removes the listed items from a sequence; items are compared as plain strings, not as
+regular expressions,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;setting&gt;.DELETE:</span> <span class="pre">true</span></code> - deletes the setting.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">REMOVE</span></code> and a plain setting can be used together to remove items from a sequence and add new ones; items are
+always removed first. <code class="docutils literal notranslate"><span class="pre">OVERWRITE</span></code> and <code class="docutils literal notranslate"><span class="pre">DELETE</span></code> cannot be combined with any other operation on the same setting.
+Removing an item or deleting a setting that does not exist results in a warning. <code class="docutils literal notranslate"><span class="pre">REMOVE</span></code> and <code class="docutils literal notranslate"><span class="pre">DELETE</span></code> are only
+supported in local.project.yml itself, not in files it imports with <code class="docutils literal notranslate"><span class="pre">$import</span></code>.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># Use a feature branch of apache-mynewt-core; other fields stay as in project.yml</span>
+<span class="nt">repository.apache-mynewt-core</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0.0</span>
+<span class="w">      </span><span class="nt">branch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-feature</span>
+
+<span class="c1"># Fetch mcuboot from a different location; no fields are inherited from project.yml</span>
+<span class="nt">repository.mcuboot.OVERWRITE</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git</span>
+<span class="w">      </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0.0</span>
+<span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://example.com/mcuboot.git</span>
+
+<span class="c1"># Do not use apache-mynewt-nffs</span>
+<span class="nt">repository.apache-mynewt-nffs.DELETE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+
+<span class="c1"># Replace apache-mynewt-nimble with a private repository on the allowed list</span>
+<span class="nt">project.repositories.allowed.REMOVE</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-mynewt-nimble</span>
+<span class="nt">project.repositories.allowed</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-private-repo</span>
+
+<span class="nt">repository.my-private-repo</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git</span>
+<span class="w">      </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0.0</span>
+<span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git@github.com:me/private.git</span>
+</pre></div>
+</div>
+<p>Note that deleting a repository only removes its definition from project.yml. If another repository depends on it,
+it is still added to the project; add it to <code class="docutils literal notranslate"><span class="pre">project.repositories.ignored</span></code> to exclude it completely.</p>
+</section>
+<section id="target-overlays">
+<h2>Target Overlays<a class="headerlink" href="#target-overlays" title="Link to this heading">¶</a></h2>
+<p>Configuration of a target can be modified locally in a similar way, e.g. to enable debug or trace settings during
+development without changing the target’s files or shared configuration files. A <code class="docutils literal notranslate"><span class="pre">local.overlay.yml</span></code> file placed in
+the target’s directory is applied on top of the target’s configuration. Like local.project.yml, it is intended to be
+kept out of version control, e.g. by adding <code class="docutils literal notranslate"><span class="pre">local.overlay.yml</span></code> to <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>.</p>
+<p>An overlay can contain settings from all configuration files of the target. Each setting is applied to the file
+selected by its prefix:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">syscfg.*</span></code> - syscfg.yml,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">target.*</span></code> and <code class="docutils literal notranslate"><span class="pre">bsp.*</span></code> - target.yml,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pkg.*</span></code> and <code class="docutils literal notranslate"><span class="pre">app.*</span></code> - pkg.yml.</p></li>
+</ul>
+<p>Other settings are reported as errors, and <code class="docutils literal notranslate"><span class="pre">pkg.name</span></code> and <code class="docutils literal notranslate"><span class="pre">pkg.type</span></code> cannot be changed. As in local.project.yml,
+each setting is merged into the target’s setting: maps are merged per key, sequences are appended to and other values
+are replaced. One of the following suffixes can be appended to a setting name to change this:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;setting&gt;.OVERWRITE</span></code> - replaces the whole value instead of merging into it,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;setting&gt;.REMOVE</span></code> - removes the listed items from a sequence, e.g. a single flag from <code class="docutils literal notranslate"><span class="pre">pkg.cflags</span></code>,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;setting&gt;.DELETE:</span> <span class="pre">true</span></code> - deletes the whole setting, e.g. a conditional block of settings (see below).</p></li>
+</ul>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># targets/my_blinky/local.overlay.yml</span>
+<span class="nt">target.build_profile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">debug</span>
+
+<span class="nt">syscfg.vals</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">LOG_LEVEL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">      </span><span class="nt">MY_TRACE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+
+<span class="c1"># Compiler flags of the target apply to all packages in the build</span>
+<span class="nt">pkg.cflags</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-DMY_DEBUG</span>
+<span class="nt">pkg.cflags.REMOVE</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-DNDEBUG</span>
+
+<span class="nt">pkg.deps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"@apache-mynewt-core/sys/shell"</span>
+</pre></div>
+</div>
+<p>Settings of the target override settings of all other packages, so an overlay can change any setting, including
+settings defined by the target itself (e.g. in a file it imports). A value set unconditionally in the overlay does not
+override a value set by a conditional block in the target’s syscfg.yml; override the conditional block instead, or
+delete it:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># targets/my_blinky/syscfg.yml</span>
+<span class="nt">syscfg.vals.MY_BOARD_DEBUG</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">CONSOLE_UART_BAUD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000000</span>
+<span class="w">      </span><span class="nt">MY_DEBUG_PIN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+
+<span class="c1"># targets/my_blinky/local.overlay.yml</span>
+<span class="c1"># Delete the whole conditional block above, so that its values are not</span>
+<span class="c1"># applied even if MY_BOARD_DEBUG is enabled.</span>
+<span class="nt">syscfg.vals.MY_BOARD_DEBUG.DELETE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+</div>
+<p>A package’s own flags override flags of the target; use the <code class="docutils literal notranslate"><span class="pre">pkgs</span></code> section (below) to change them.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">pkgs</span></code> section changes compiler flags of individual packages included in the build. Only <code class="docutils literal notranslate"><span class="pre">pkg.cflags</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pkg.cxxflags</span></code> and <code class="docutils literal notranslate"><span class="pre">pkg.aflags</span></code> are supported, including conditional settings and the same operations as above.
+Package names are specified the same way as in <code class="docutils literal notranslate"><span class="pre">pkg.deps</span></code> of the target.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">pkgs</span><span class="p">:</span>
+<span class="w">      </span><span class="s">"@apache-mynewt-nimble/nimble/host"</span><span class="p p-Indicator">:</span>
+<span class="w">            </span><span class="nt">pkg.cflags</span><span class="p">:</span>
+<span class="w">                  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-O0</span>
+<span class="w">            </span><span class="nt">pkg.cflags.REMOVE</span><span class="p">:</span>
+<span class="w">                  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-DNDEBUG</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">pkgs</span></code> section can also be specified in the target’s <code class="docutils literal notranslate"><span class="pre">pkg.yml</span></code>, so that such changes can be committed together
+with the target. Flags added there follow the package’s own flags, so they override them. Sections of overlays are
+applied after it, so an overlay can change or remove flags set by the target.</p>
+<p>When building, newt prints <code class="docutils literal notranslate"><span class="pre">Using</span> <span class="pre">overlay</span> <span class="pre">&lt;file&gt;</span></code> for each overlay applied to the target. Commands which modify
+targets (<code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">target</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">target</span> <span class="pre">amend</span></code> and <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">target</span> <span class="pre">copy</span></code>) ignore overlays, so they are never written
+to the target’s files nor copied to another target; <code class="docutils literal notranslate"><span class="pre">--overlay</span></code> cannot be used with them.</p>
+<p>The following global options control overlays for a single command:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--no-local</span></code> - don’t apply local.overlay.yml of targets,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--overlay</span> <span class="pre">&lt;file&gt;</span></code> - apply an overlay file to all targets after their local overlays; it can be specified multiple
+times and the files are applied in the order given. Relative paths in <code class="docutils literal notranslate"><span class="pre">$import</span></code> are resolved relative to the
+overlay file.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>build<span class="w"> </span>--overlay<span class="w"> </span>~/overlays/trace.yml<span class="w"> </span>my_blinky
 </pre></div>
 </div>
 <p>Newt has the ability to autocomplete within <code class="docutils literal notranslate"><span class="pre">bash</span></code>. The following

@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released (July 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -749,7 +751,6 @@ client half of the GATT API initiates GATT procedures.</p>
 <span class="target" id="group__bt__gatt_1gacd7b910e9c139d00f77808513a29903b"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ble_gatts_notify_multiple_custom</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">conn_handle</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">chr_count</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ble_gatt_notif" title="ble_gatt_notif"><span class="n"><span class="pre">ble_gatt_notif</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tuples</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ble_gatts_notify_multiple_custom" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Sends a “free-form” multiple handle variable length characteristic notification. </p>
 <p>This function consumes supplied mbufs regardless of the outcome. Notifications are sent in order of supplied entries. Function tries to send minimum amount of PDUs. If PDU can’t contain all of the characteristic values, multiple notifications are sent. If only one handle-value pair fits into PDU, or only one characteristic remains in the list, regular characteristic notification is sent.</p>
-<p>If GATT client doesn’t support receiving multiple handle notifications, this will use GATT notification for each characteristic, separately.</p>
 <p>If value of characteristic is not specified it will be read from local GATT database.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -788,7 +789,6 @@ client half of the GATT API initiates GATT procedures.</p>
 <span class="target" id="group__bt__gatt_1ga66d0ebdf72a4120e2c9314f2697c0243"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ble_gatts_notify_multiple</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">conn_handle</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_handles</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">chr_val_handles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ble_gatts_notify_multiple" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Sends a multiple handle variable length characteristic notification. </p>
 <p>The content of the message is read from the specified characteristics. Notifications are sent in order of supplied handles. Function tries to send minimum amount of PDUs. If PDU can’t contain all of the characteristic values, multiple notifications are sent. If only one handle-value pair fits into PDU, or only one characteristic remains in the list, regular characteristic notification is sent.</p>
-<p>If GATT client doesn’t support receiving multiple handle notifications, this will use GATT notification for each characteristic, separately.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -982,7 +982,7 @@ client half of the GATT API initiates GATT procedures.</p>
 <dt class="sig sig-object c" id="c.ble_gatts_reset">
 <span class="target" id="group__bt__gatt_1ga8323f213e39075eea63e048903b03d6d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ble_gatts_reset</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ble_gatts_reset" title="Link to this definition">¶</a><br /></dt>
 <dd><p>Resets the GATT server to its initial state. </p>
-<p>On success, this function removes all supported services, characteristics, and descriptors. This function requires that: o No peers are connected, and o No GAP operations are active (advertise, discover, or connect).</p>
+<p>On success, this function removes all supported services, characteristics, and descriptors, discards services added with <a class="reference internal" href="ble_gatts.html#group__bt__gatt_1ga99d2d13bc754b0974e9e44e0c688545e"><span class="std std-ref">ble_gatts_add_svcs()</span></a> but not yet started, and clears the resource counts collected by <a class="reference internal" href="ble_gatts.html#group__bt__gatt_1ga7d2193ce113c74dd4789133c0747e1c6"><span class="std std-ref">ble_gatts_count_cfg()</span></a>. Services must be counted and added again before the next call to <a class="reference internal" href="ble_gatts.html#group__bt__gatt_1ga0f275519237f258d4a8006277083467f"><span class="std std-ref">ble_gatts_start()</span></a>. This function requires that: o No peers are connected, and o No GAP operations are active (advertise, discover, or connect).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>0 on success; BLE_HS_EBUSY if the GATT server could not be reset due to existing connections or active GAP procedures. </p>
@@ -1049,7 +1049,8 @@ client half of the GATT API initiates GATT procedures.</p>
 <dl class="c var">
 <dt class="sig sig-object c" id="c.ble_gatt_error.status">
 <span class="target" id="structble__gatt__error_1a28b88a589c7d3d53e64aec3615f1aec6"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">status</span></span></span><a class="headerlink" href="#c.ble_gatt_error.status" title="Link to this definition">¶</a><br /></dt>
-<dd><p>The GATT status code indicating the type of error. </p>
+<dd><p>The NimBLE host status code indicating the type of error. </p>
+<p>Values follow the NimBLE host return-code convention; see: <a class="reference external" href="https://mynewt.apache.org/latest/network/ble_hs/ble_hs_return_codes.html">https://mynewt.apache.org/latest/network/ble_hs/ble_hs_return_codes.html</a></p>
 </dd></dl>
 
 <dl class="c var">
@@ -1372,8 +1373,8 @@ client half of the GATT API initiates GATT procedures.</p>
 </dd></dl>
 
 <dl class="c var">
-<dt class="sig sig-object c" id="c.ble_gatt_access_ctxt.&#64;86">
-<span class="target" id="structble__gatt__access__ctxt_1a84301a132bdf01789e60c245c83fc25a"></span><span class="k"><span class="pre">union</span></span><span class="w"> </span><a class="reference internal" href="#c.ble_gatt_access_ctxt" title="ble_gatt_access_ctxt"><span class="n"><span class="pre">ble_gatt_access_ctxt</span></span></a><span class="p"><span class="pre">.</span></span><span class="n"><span class="pre">[anonymous]</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#c.ble_gatt_access_ctxt.@86" title="Link to this definition">¶</a><br /></dt>
+<dt class="sig sig-object c" id="c.ble_gatt_access_ctxt.&#64;103">
+<span class="target" id="structble__gatt__access__ctxt_1ae7a6f03dd506c4b79e39a3e649b5900e"></span><span class="k"><span class="pre">union</span></span><span class="w"> </span><a class="reference internal" href="#c.ble_gatt_access_ctxt" title="ble_gatt_access_ctxt"><span class="n"><span class="pre">ble_gatt_access_ctxt</span></span></a><span class="p"><span class="pre">.</span></span><span class="n"><span class="pre">[anonymous]</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#c.ble_gatt_access_ctxt.@103" title="Link to this definition">¶</a><br /></dt>
 <dd><p>The GATT operation being performed dictates which field in this union is valid. </p>
 <p>If a characteristic is being accessed, the chr field is valid. Otherwise a descriptor is being accessed, in which case the dsc field is valid. </p>
 </dd></dl>
@@ -1404,8 +1405,8 @@ client half of the GATT API initiates GATT procedures.</p>
 </dd></dl>
 
 <dl class="c var">
-<dt class="sig sig-object c" id="c.ble_gatt_register_ctxt.&#64;88">
-<span class="target" id="structble__gatt__register__ctxt_1ae58fbc6aa92c8f7bb3b9595996ed6dbb"></span><span class="k"><span class="pre">union</span></span><span class="w"> </span><a class="reference internal" href="#c.ble_gatt_register_ctxt" title="ble_gatt_register_ctxt"><span class="n"><span class="pre">ble_gatt_register_ctxt</span></span></a><span class="p"><span class="pre">.</span></span><span class="n"><span class="pre">[anonymous]</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#c.ble_gatt_register_ctxt.@88" title="Link to this definition">¶</a><br /></dt>
+<dt class="sig sig-object c" id="c.ble_gatt_register_ctxt.&#64;105">
+<span class="target" id="structble__gatt__register__ctxt_1ac7ac191e6eda48417100a89138bf1a88"></span><span class="k"><span class="pre">union</span></span><span class="w"> </span><a class="reference internal" href="#c.ble_gatt_register_ctxt" title="ble_gatt_register_ctxt"><span class="n"><span class="pre">ble_gatt_register_ctxt</span></span></a><span class="p"><span class="pre">.</span></span><span class="n"><span class="pre">[anonymous]</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#c.ble_gatt_register_ctxt.@105" title="Link to this definition">¶</a><br /></dt>
 <dd><p>The value of the op field determines which field in this union is valid. </p>
 </dd></dl>
 
