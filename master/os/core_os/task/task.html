@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released (July 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -365,7 +367,7 @@ to obtain information on all created tasks. This information is of type
 <a class="reference internal" href="#c.os_task_info" title="os_task_info"><code class="xref c c-data docutils literal notranslate"><span class="pre">os_task_info</span></code></a>.</p>
 <p>The following is a very simple example showing a single application
 task. This task simply toggles an LED at a one second interval.</p>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Create a simple &quot;project&quot; with a task that blinks a LED every second */</span>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Create a simple "project" with a task that blinks a LED every second */</span>
 
 <span class="cm">/* Define task stack and task object */</span>
 <span class="cp">#define MY_TASK_PRI         (OS_TASK_PRI_HIGHEST)</span>
@@ -396,7 +398,7 @@ task. This task simply toggles an LED at a one second interval.</p>
 <span class="w">    </span><span class="n">sysinit</span><span class="p">();</span>
 
 <span class="w">    </span><span class="cm">/* Initialize the task */</span>
-<span class="w">    </span><span class="n">os_task_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_task</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;my_task&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">my_task_func</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">MY_TASK_PRIO</span><span class="p">,</span>
+<span class="w">    </span><span class="n">os_task_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_task</span><span class="p">,</span><span class="w"> </span><span class="s">"my_task"</span><span class="p">,</span><span class="w"> </span><span class="n">my_task_func</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">MY_TASK_PRIO</span><span class="p">,</span>
 <span class="w">                 </span><span class="n">OS_WAIT_FOREVER</span><span class="p">,</span><span class="w"> </span><span class="n">my_task_stack</span><span class="p">,</span><span class="w"> </span><span class="n">MY_STACK_SIZE</span><span class="p">);</span>
 
 <span class="w">    </span><span class="cm">/*  Process events from the default event queue.  */</span>
@@ -407,6 +409,54 @@ task. This task simply toggles an LED at a one second interval.</p>
 <span class="p">}</span>
 </pre></div>
 </div>
+</section>
+<section id="statically-defined-tasks">
+<h2>Statically defined tasks<a class="headerlink" href="#statically-defined-tasks" title="Link to this heading">¶</a></h2>
+<p>Many packages need a task that only processes events from its own event
+queue. Package <code class="docutils literal notranslate"><span class="pre">util/static_task</span></code> provides
+<code class="docutils literal notranslate"><span class="pre">STATIC_EVENTQ_TASK_DEFINE(name,</span> <span class="pre">prio,</span> <span class="pre">stack_size)</span></code> that defines such
+a task <code class="docutils literal notranslate"><span class="pre">name_task</span></code>, its stack <code class="docutils literal notranslate"><span class="pre">name_stack</span></code> and a statically
+initialized event queue <code class="docutils literal notranslate"><span class="pre">name_evq</span></code>. No task handler or initialization
+code is needed: all tasks defined this way are created by
+<code class="xref c c-func docutils literal notranslate"><span class="pre">static_task_init()</span></code>, which sysinit calls at stage
+<code class="docutils literal notranslate"><span class="pre">STATIC_TASK_SYSINIT_STAGE</span></code> (by default after all other packages are
+initialized). Events can be put on <code class="docutils literal notranslate"><span class="pre">name_evq</span></code> at any time, also from
+earlier sysinit stages; they are processed once the task starts.
+Tasks are started in alphabetical order of their names. A package using
+the macros adds <code class="docutils literal notranslate"><span class="pre">&#64;apache-mynewt-core/util/static_task</span></code> to its
+<code class="docutils literal notranslate"><span class="pre">pkg.deps</span></code> and includes <code class="docutils literal notranslate"><span class="pre">static_task/static_task.h</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">STATIC_TASK_DEFINE(name,</span> <span class="pre">prio,</span> <span class="pre">stack_size,</span> <span class="pre">func,</span> <span class="pre">arg)</span></code> does the same for
+a task with its own handler and no event queue.
+<code class="docutils literal notranslate"><span class="pre">STATIC_EVENTQ_TASK_DECLARE(name)</span></code> declares the symbols for use in other
+files.</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* foo.h */</span>
+<span class="n">STATIC_EVENTQ_TASK_DECLARE</span><span class="p">(</span><span class="n">foo</span><span class="p">);</span>
+
+<span class="cm">/* foo.c */</span>
+<span class="n">STATIC_EVENTQ_TASK_DEFINE</span><span class="p">(</span><span class="n">foo</span><span class="p">,</span><span class="w"> </span><span class="n">MYNEWT_VAL</span><span class="p">(</span><span class="n">FOO_TASK_PRIO</span><span class="p">),</span>
+<span class="w">                          </span><span class="n">MYNEWT_VAL</span><span class="p">(</span><span class="n">FOO_TASK_STACK_SIZE</span><span class="p">));</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span>
+<span class="nf">foo_event_cb</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">os_event</span><span class="w"> </span><span class="o">*</span><span class="n">ev</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Executed in foo_task context */</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">os_event</span><span class="w"> </span><span class="n">foo_event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ev_cb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">foo_event_cb</span><span class="p">,</span>
+<span class="p">};</span>
+
+<span class="kt">void</span>
+<span class="nf">foo_irq_handler</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">os_eventq_put</span><span class="p">(</span><span class="o">&amp;</span><span class="n">foo_evq</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">foo_event</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The definition is placed in a link table, so it is only linked in when
+its object file is pulled from the package library; this is the case
+when other code in the same file is referenced. Otherwise set
+<code class="docutils literal notranslate"><span class="pre">pkg.whole_archive:</span> <span class="pre">true</span></code> in the package’s <code class="docutils literal notranslate"><span class="pre">pkg.yml</span></code>.</p>
 </section>
 <section id="api">
 <h2>API<a class="headerlink" href="#api" title="Link to this heading">¶</a></h2>

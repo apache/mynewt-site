@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released (July 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -325,20 +327,66 @@
 <h2>Definition<a class="headerlink" href="#definition" title="Link to this heading">¶</a></h2>
 <p><a class="reference external" href="https://github.com/apache/mynewt-core/blob/master/hw/hal/include/hal/hal_flash_int.h">hal_flash_int.h</a></p>
 </section>
+<section id="registering-flash-devices">
+<h2>Registering flash devices<a class="headerlink" href="#registering-flash-devices" title="Link to this heading">¶</a></h2>
+<p>Flash drivers register their <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">hal_flash</span></code> with <code class="docutils literal notranslate"><span class="pre">HAL_FLASH_DEV()</span></code>.
+With <code class="docutils literal notranslate"><span class="pre">HAL_FLASH_DEV_TABLE</span></code> set (default), <code class="docutils literal notranslate"><span class="pre">hw/hal</span></code> provides
+<code class="docutils literal notranslate"><span class="pre">hal_bsp_flash_dev()</span></code> that returns the device registered with the requested
+id, and <code class="docutils literal notranslate"><span class="pre">hal_flash_init()</span></code> initializes all registered devices, so BSP does
+not need to implement anything.
+Flash id is the same number that is used as <code class="docutils literal notranslate"><span class="pre">device:</span></code> in the BSP flash map
+(<code class="docutils literal notranslate"><span class="pre">bsp.yml</span></code>). MCU internal flash uses id 0 (<code class="docutils literal notranslate"><span class="pre">MCU_FLASH_ID</span></code>), other drivers
+take id from their own syscfg value (<code class="docutils literal notranslate"><span class="pre">SPIFLASH_FLASH_ID</span></code>, <code class="docutils literal notranslate"><span class="pre">QSPI_FLASH_ID</span></code>,
+<code class="docutils literal notranslate"><span class="pre">STM32_QSPI_FLASH_ID</span></code>, <code class="docutils literal notranslate"><span class="pre">IPC_NRF5340_FLASH_ID</span></code>, …). BSP overrides the
+value when its flash map uses a different id. Value -1 disables registration.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#if MYNEWT_VAL(SPIFLASH_FLASH_ID) &gt;= 0
+HAL_FLASH_DEV(spiflash, MYNEWT_VAL(SPIFLASH_FLASH_ID), &amp;spiflash_dev.hal);
+#endif
+</pre></div>
+</div>
+<p>Since table entry is the only reference to the device, package that registers
+flash device sets <code class="docutils literal notranslate"><span class="pre">pkg.whole_archive:</span> <span class="pre">true</span></code> (or adds
+<code class="docutils literal notranslate"><span class="pre">-uhal_flash_dev_&lt;id&gt;_&lt;name&gt;</span></code> to <code class="docutils literal notranslate"><span class="pre">pkg.lflags</span></code>) so linker keeps the object
+file.</p>
+<p>BSP that provides its own <code class="docutils literal notranslate"><span class="pre">hal_bsp_flash_dev()</span></code> (i.e. for flash devices
+created at runtime) sets <code class="docutils literal notranslate"><span class="pre">HAL_FLASH_DEV_TABLE:</span> <span class="pre">0</span></code>; <code class="docutils literal notranslate"><span class="pre">hal_flash_init()</span></code> then
+calls <code class="docutils literal notranslate"><span class="pre">hal_bsp_flash_dev()</span></code> for consecutive ids as before.</p>
+</section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<p>The Nordic nRF52 bsp implements the hal_flash_int API as seen in
-<a class="reference external" href="https://github.com/apache/mynewt-core/blob/master/hw/bsp/stm32f4discovery/src/hal_bsp.c">hal_bsp.c</a></p>
+<p>MCU internal flash of nRF MCUs is registered in
+<a class="reference external" href="https://github.com/apache/mynewt-core/blob/master/hw/mcu/nordic/nrf_common/src/hal_flash.c">hal_flash.c</a>
+next to the device definition:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>const struct hal_flash nrf_flash_dev = {
+    .hf_itf = &amp;nrf_flash_funcs,
+    .hf_base_addr = NRF_MEMORY_FLASH_BASE,
+    .hf_size = NRF_MEMORY_FLASH_SIZE,
+    .hf_sector_cnt = NRF_FLASH_SECTOR_CNT,
+    .hf_align = MYNEWT_VAL(MCU_FLASH_MIN_WRITE_SIZE),
+    .hf_erased_val = 0xff,
+};
+
+#if MYNEWT_VAL(MCU_FLASH_ID) &gt;= 0
+HAL_FLASH_DEV(nrf_flash, MYNEWT_VAL(MCU_FLASH_ID), &amp;nrf_flash_dev);
+#endif
+</pre></div>
+</div>
+<p>Old way, before flash devices were registered with <code class="docutils literal notranslate"><span class="pre">HAL_FLASH_DEV()</span></code>, was
+that every BSP implemented <code class="docutils literal notranslate"><span class="pre">hal_bsp_flash_dev()</span></code> and mapped ids to devices
+itself. It is still possible with <code class="docutils literal notranslate"><span class="pre">HAL_FLASH_DEV_TABLE:</span> <span class="pre">0</span></code> in BSP
+<code class="docutils literal notranslate"><span class="pre">syscfg.yml</span></code>, as in
+<a class="reference external" href="https://github.com/apache/mynewt-core/blob/master/hw/bsp/native-armv7/src/hal_bsp.c">hal_bsp.c</a>
+of native-armv7 BSP:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>const struct hal_flash *
 hal_bsp_flash_dev(uint8_t id)
 {
     /*
-     * Internal flash mapped to id 0.
+     * Just one to start with
      */
     if (id != 0) {
         return NULL;
     }
-    return &amp;nrf52k_flash_dev;
+    return &amp;native_flash_dev;
 }
 </pre></div>
 </div>
