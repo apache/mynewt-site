@@ -8,18 +8,17 @@ you want to:
 -  Build the tools with latest updates from the master branch on Linux
    or Windows platforms.
    **Note:** For Mac OS, you can use the
-   ``brew install mynewt-newt -HEAD`` and the
+   ``brew install mynewt-newt --HEAD`` and the
    ``brew install mynewt-newtmgr --HEAD`` commands.
 
 -  Contribute to newt or newtmgr features or fix bugs.
 
 This guide shows you how to perform the following:
 
-1. Install Mac OS X, Linux, Windows. (Tasks that are specific to each
+1. Install Go on Mac OS X, Linux, Windows. (Tasks that are specific to each
    platform are called out.)
-2. Setup the Go environment.
-3. Download the source, build, and install the newt or newtmgr tools.
-4. Update and rebuild the tools.
+2. Download the source and build the newt or newtmgr tools.
+3. Update and rebuild the tools.
 
 .. contents::
   :local:
@@ -31,37 +30,25 @@ the :doc:`../mynewt_faq/index` to set up your git repos to submit changes.
 Step 1: Installing Go
 ~~~~~~~~~~~~~~~~~~~~~
 
-The latest master branch of newt and newtmgr requires GO version 1.7.6
-or higher. You can skip this step and proceed to Step 2 if you already
-have Go version 1.7.6 or higher installed.
+The latest master branch of newt and newtmgr requires Go version 1.25
+or higher (see the ``go.mod`` file in each repository). You can skip
+this step and proceed to Step 2 if you already have Go version 1.25 or
+higher installed.
 
 Installing Go on Mac OS X
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-If you do not have Homebrew installed, run the following command. You
-will be prompted for your sudo password.
-
-.. code-block:: console
-
-    $ ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-
-You can also extract (or ``git clone``) Homebrew and install it to
-/usr/local.
+If you do not have Homebrew installed, follow the instructions at
+https://brew.sh to install it.
 
 Use brew to install Go:
 
 .. code-block:: console
 
     $ brew install go
-    ==>
-    ...
-    ...
-    ==> Summary
-        /usr/local/Cellar/go/1.8.3: 7,035 files, 282.0MB
 
 You can also download the Go package directly from
-(https://golang.org/dl/) and install it in /usr/local/bin instead of
-brewing it.
+(https://go.dev/dl/) and install it instead of brewing it.
 
 Installing Go and git on Linux
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -70,141 +57,91 @@ Installing Go and git on Linux
 
     sudo apt-get install golang git
 
-Installing Go on and git Windows
+**Note:** The Go version packaged by your distribution may be older than
+required. In that case download a recent Go release from
+https://go.dev/dl/.
+
+Installing Go and git on Windows
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 In msys2 terminal type
 
 .. code-block:: console
 
-    pacman -S mingw-w64-x64_64-go git
+    pacman -S mingw-w64-x86_64-go git
 
 Make sure to restart msys2 terminal after installation.
 
-Step 2: Setting Up Your Go Environment
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-This section describes the Go environment and how to setup a Go
-workspace. If you already have a Go workspace for your other Go
-projects, you can skip this step and proceed to Step 3.
-
-Go provides an environment to compile Go code, construct Go packages,
-and import Go code. You will use Go commands to import the newt or
-newtmgr package repository into your local Go environment. The Go
-language environment dictates a specific directory structure, or
-workspace in Go parlance. It must contain three sibling directories with
-the names **src**, **pkg** and **bin**:
-
--  src contains Go source files organized into packages (one package per
-   directory)
--  pkg contains package objects
--  bin contains the Go application executables that Go builds and
-   installs.
-
-The **GOPATH** environment variable specifies the location of your
-workspace. To setup this workspace environment, create a **dev**
-directory and then a **go** directory under it. Set the GOPATH
-environment variable to this directory where you will clone the newt and
-newtmgr repositories.
+Check the installed Go version:
 
 .. code-block:: console
 
-    $ cd $HOME
-    $ mkdir -p dev/go
-    $ cd dev/go
-    $ export GOPATH=`pwd`
+    $ go version
 
-Add the following export statements to your ~/.bash_profile file and
-source the file:
+Step 2: Downloading the Source and Building the Tools
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: sh
+Newt and newtmgr are Go modules (**mynewt.apache.org/newt** and
+**mynewt.apache.org/newtmgr**) and have their own git repositories. You
+do not need to set up a GOPATH workspace; clone the repositories to any
+directory. You can download the source and build one or both tools.
 
-    export GOPATH=$HOME/dev/go
-    export PATH=$GOPATH/bin:$PATH
+Downloading and Building the Newt Tool
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Step 3: Downloading the Source and Installing the Tools
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The newt source is stored in the `Apache Mynewt newt tool repository
+mirrored on github <https://github.com/apache/mynewt-newt>`__.
 
-Newt and newtmgr are individual Go packages and have their own git
-repositories. You can download the source and install one or both tools.
+Clone the repository and build the tool with the included ``build.sh``
+script:
 
-We use the ``go get`` command to download the source, build, and install
-the binary in the **$GOPATH/bin** directory.
+.. code-block:: console
 
-Downloading and Installing the Newt Tool
+    $ git clone https://github.com/apache/mynewt-newt
+    $ cd mynewt-newt
+    $ ./build.sh
+
+The script creates the newt executable at **newt/newt**, relative to
+the source directory. Alternatively, build it manually with Go:
+
+.. code-block:: console
+
+    $ cd newt
+    $ go build
+
+Copy the newt executable to a directory in your **PATH** (for example
+**/usr/local/bin**) and check that you are using it:
+
+.. code-block:: console
+
+    $ which newt
+    /usr/local/bin/newt
+    $ newt version
+
+Downloading and Building the Newtmgr Tool
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The newt Go package is **mynewt.apache.org/newt/newt** and is stored in
-the `Apache Mynewt newt tool repository mirrored on
-github <https://github.com/apache/mynewt-newt>`__.
+The newtmgr source is stored in the `Apache Mynewt newtmgr tool
+repository mirrored on github <https://github.com/apache/mynewt-newtmgr>`__.
 
-Download the newt package source and install the tool:
-
-.. code-block:: console
-
-    $ cd $GOPATH
-    $ go get mynewt.apache.org/newt/newt
-    $ cd $GOPATH/src/mynewt.apache.org/newt
-    $ ls
-    DISCLAIMER      RELEASE_NOTES.md    util
-    INSTALLING.md       build.sh        viper
-    LICENSE         newt            yaml
-    NOTICE          newtmgr
-    README.md       newtvm
-    $ git status
-    On branch master
-    Your branch is up-to-date with 'origin/master'.
-    nothing to commit, working directory clean
-
-**Note:** The source code under the **newtmgr** directory is no longer
-used or updated. The current **newtmgr** source has its own Git
-repository.
-
-Check that the newt binary is installed and you are using the one from
-**$GOPATH/bin**:
+Clone the repository and build the tool:
 
 .. code-block:: console
 
-    $ ls $GOPATH/bin/newt
-    ~/dev/go/bin/newt
-    $ which newt
-    ~/dev/go/bin/newt
-    $ newt version
-    Apache Newt version: 1.1.0-dev
+    $ git clone https://github.com/apache/mynewt-newtmgr
+    $ cd mynewt-newtmgr/newtmgr
+    $ go build
 
-Downloading and Installing the Newtmgr Tool
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The newtmgr Go package is **mynewt.apache.org/newtmgr/newtmgr**. It is
-stored in the `Apache Mynewt newtmgr tool repository mirrored on
-github <https://github.com/apache/mynewt-newtmgr>`__.
-
-Download the newtmgr package and install the tool:
+The newtmgr executable is created in the **newtmgr** directory. Copy it
+to a directory in your **PATH** and check that you are using it:
 
 .. code-block:: console
 
-    $ cd $GOPATH
-    $ go get mynewt.apache.org/newtmgr/newtmgr
-    $ cd $GOPATH/src/mynewt.apache.org/newtmgr
-    $ ls
-    LICENSE     NOTICE      README.md   newtmgr     nmxact
-    $ git status
-    On branch master
-    Your branch is up-to-date with 'origin/master'.
-    nothing to commit, working directory clean
-
-Check that the newtmgr binary is installed and you are using the one
-from **$GOPATH/bin**:
-
-.. code-block:: console
-
-    $ ls $GOPATH/bin/newtmgr
-    ~/dev/go/bin/newtmgr
     $ which newtmgr
-    ~/dev/go/bin/newtmgr
+    /usr/local/bin/newtmgr
 
-Step 4: Updating and Rebuilding the Tools:
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Step 3: Updating and Rebuilding the Tools
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 This section shows you
 how to rebuild the newt and newtmgr tools with the latest updates from
@@ -216,41 +153,32 @@ the commands from. You will need to repeat the procedure to rebuild both
 tools.
 
 1. Change to the directory where the local Git repository for the tool
-   is installed.
+   is cloned.
 2. Pull the latest changes from the master branch. If you made changes
    you will need to rebase with **origin master** (See
    :doc:`../mynewt_faq/index`).
-3. Build and install the tool.
+3. Build the tool and copy the binary to a directory in your **PATH**.
 
-Change to the directory where the source for the tool is installed.
-
-For the **newt** tool:
-
-.. code-block:: console
-
-    $ cd $GOPATH/src/mynewt.apache.org/newt/newt
-
-For the **newtmgr** tool:
-
-.. code-block:: console
-
-    $ cd $GOPATH/src/mynewt.apache.org/newtmgr/newtmgr
-
-After you change to the specific tool directory, get the latest updates
-from the master branch. If you made changes and need to rebase with the
-origin, add the ``--rebase origin master`` arguments to the ``git pull``
-command:
+Get the latest updates from the master branch. If you made changes and
+need to rebase with the origin, add the ``--rebase origin master``
+arguments to the ``git pull`` command:
 
 .. code-block:: console
 
     $ git pull
 
-Build and install the tool. The updated binary will be installed in the
-**$GOPATH/bin** directory:
+Rebuild the **newt** tool from the root of the mynewt-newt repository:
 
 .. code-block:: console
 
-    $ go install
+    $ ./build.sh
+
+Rebuild the **newtmgr** tool from the **newtmgr** directory of the
+mynewt-newtmgr repository:
+
+.. code-block:: console
+
+    $ go build
 
 You can run the ``ls -l`` command to check the modification time for the
-binary to ensure the new version is installed.
+binary to ensure the new version is built.

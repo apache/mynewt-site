@@ -46,7 +46,7 @@ skeletal Mynewt framework. Change into the newly created directory.
     Downloading project skeleton from apache/mynewt-blinky...
     Installing skeleton in blehciproj ...
     Project blehciproj  successfully created.
-    $ cd mblehciproj 
+    $ cd blehciproj
 
     $ newt upgrade
     Downloading repository mynewt-core (commit: master) ...
@@ -106,12 +106,12 @@ Then build the two targets.
 
     $ newt build nrf52_boot
     <snip>
-    Linking ~/dev/blehciproj/bin/targets/nrf52_boot/app/boot/mynewt/mynewt.elf
+    Linking ~/dev/blehciproj/bin/targets/nrf52_boot/app/@mcuboot/boot/mynewt/mynewt.elf
     Target successfully built: targets/nrf52_boot
 
     $ newt build myble2
     <snip>
-    Linking ~/dev/blehciproj/bin/targets/myble2/app/apps/blehci/blehci.elf
+    Linking ~/dev/blehciproj/bin/targets/myble2/app/@apache-mynewt-nimble/apps/blehci/blehci.elf
     Target successfully built: targets/myble2
     $
 
@@ -124,7 +124,7 @@ version number is arbitrary.
 .. code-block:: console
 
     $ newt create-image myble2 1.0.0
-    App image succesfully generated: ~/dev/blehciproj/bin/targets/myble2/app/apps/blehci/blehci.img
+    App image successfully generated: ~/dev/blehciproj/bin/targets/myble2/app/@apache-mynewt-nimble/apps/blehci/blehci.img
 
 Load the bootloader and the application image
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -187,18 +187,20 @@ In a different terminal, attach the blehci device to the BlueZ daemon
     Device index 1 attached
 
 The baud rate used to connect to the controller may be changed by
-overriding the default value of 1000000 in the
-``net/nimble/transport/uart/syscfg.yml``. Settings in the serial
-transport ``syscfg.yml`` file can be overridden by a higher priority
-package such as the application. So, for example, you may set the
-``BLE_HCI_UART_BAUD`` to a different value in
-``apps/blehci/syscfg.yml``.
+overriding the default value of 1000000 of the
+``BLE_TRANSPORT_UART_BAUDRATE`` setting defined in
+``@apache-mynewt-nimble/nimble/transport/uart/syscfg.yml``. Settings in
+the serial transport ``syscfg.yml`` file can be overridden by a higher
+priority package such as the target. So, for example, you may set the
+baud rate to a different value with
+``newt target amend myble2 syscfg=BLE_TRANSPORT_UART_BAUDRATE=115200``.
 
 If there is no CTS/RTS lines present in the test environment, flow
 control should be turned off. This can be done with -N option for
 btattach. **Note:** -N option came with BlueZ ver 5.44. 
-Also, modify the value of ``BLE_HCI_UART_FLOW_CTRL`` in the 
-``nimble/transport/uart/syscfg.yml`` to ``HAL_UART_FLOW_CTL_NONE``.
+Also, set ``BLE_TRANSPORT_UART_FLOW_CONTROL`` to ``off`` in the target
+syscfg, e.g.
+``newt target amend myble2 syscfg=BLE_TRANSPORT_UART_FLOW_CONTROL=off``.
 
 Start btmgmt to send commands
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

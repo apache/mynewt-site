@@ -5,9 +5,9 @@ In order to create a repository out of a project, all you need to do is
 create a ``repository.yml`` file, and check it into the master branch of
 your project.
 
-**NOTE:** Currently only github source control service is supported by
-our package management system, but support for plain git will be added
-soon.
+**NOTE:** A repository can be hosted on GitHub (repo descriptor
+``type: github``), in any git server (``type: git``) or in a local
+directory (``type: local``).
 
 The repository.yml defines all versions of the repository and the
 corresponding source control tags that these versions correspond to. As
@@ -35,16 +35,21 @@ and then use that to resolve the actual branch required depending on the
 version specified in the project. **Special care should be taken to
 ensure that this file exists only in the master branch.**
 
-Here is the ``repository.yml`` file from a certain snapshot of
-apache-Mynewt-core:
+Here is an excerpt of the ``repository.yml`` file from
+apache-mynewt-core:
 
 ::
 
     repo.name: apache-mynewt-core
     repo.versions:
-        "0.7.9": "Mynewt_0_8_0_b2_tag"
-        "0-latest": "0.7.9"
-        "0.8-latest": "0.7.9"
+        "0.0.0": "master"
+        ...
+        "1.16.0": "mynewt_1_16_0_tag"
+        "0-latest": "1.16.0"
+        "1-latest": "1.16.0"
+        "0-dev": "0.0.0"       # master
+        ...
+        "1.16-latest": "1.16.0"
 
 It contains the following:
 
@@ -136,39 +141,42 @@ Dependencies on other repos
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Repositories can also have dependencies on other repositories. These
-dependencies should be listed out on a per-tag basis. So, for example,
-if apache-mynewt-core were to depend on sterlys-little-repo, you might
-have the following directives in the repository.yml:
+dependencies are listed in the ``repo.deps`` section of
+``repository.yml``. For each dependency, the repo descriptor is given
+together with a ``vers`` map that specifies, for each branch or tag of
+this repository, which version of the dependency is required. For
+example, apache-mynewt-core declares its dependency on
+apache-mynewt-nimble as follows:
 
 ::
 
-    develop.repositories:
-        sterlys-little-repo:
+    repo.deps:
+        apache-mynewt-nimble:
             type: github
-            vers: 0.8-latest
-            user: sterlinghughes
-            repo: sterlys-little-repo
+            user: apache
+            repo: mynewt-nimble
+            vers:
+                master: 0-dev
+                ...
+                mynewt_1_15_0_tag: 1.10.0
+                mynewt_1_16_0_tag: 1.11.0
 
-This would tell Newt that for anything that resolves to the develop
-branch, this repository requires the sterlys-little-repo repository.
+This tells Newt that when the ``master`` branch of apache-mynewt-core is
+used, the ``0-dev`` version of apache-mynewt-nimble is required, and
+when the ``mynewt_1_16_0_tag`` tag is used, version ``1.11.0`` of
+apache-mynewt-nimble is required.
 
-Dependencies are resolved circularly by the newt tool, and every
+Dependencies are resolved recursively by the newt tool, and every
 dependent repository is placed as a sibling in the repos directory.
 Currently, if two repositories have the same name, they will conflict
 and bad things will happen.
 
-When a repository is installed to the repos/ directory, the current
-version of that repository is written to the "project.state" file. The
-project state file contains the currently installed version of any given
-repository. This way, the current set of repositories can be recreated
-from the project.state file reliably, whereas the project.yml file can
-have higher level directives (i.e. include 0.8-stable.)
-
 Resolving dependencies
 ~~~~~~~~~~~~~~~~~~~~~~
 
-At the moment, all dependencies must match, otherwise newt will provide
-an error. As an example, if you have a set of dependencies such that:
+All dependencies on a given repository must resolve to the same
+version, otherwise newt reports the conflicting requirements as an
+error. As an example, if you have a set of dependencies such that:
 
 ::
 
@@ -181,6 +189,7 @@ dependency to sterlys-little-repo. It will notice that there are two
 conflicting versions of the same repository, and not perform
 installation.
 
-In the future Newt will be smarter about loading in all dependencies,
-and then looking to satisfy those dependencies to the best match of all
-potential options.
+Versions specified directly in your ``project.yml`` file always take
+precedence over the versions required by other repositories, so a
+conflict can be resolved by specifying the desired version of the
+repository in ``project.yml``.

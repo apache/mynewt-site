@@ -27,10 +27,10 @@ callback when advertising:
         memset(&adv_params, 0, sizeof adv_params);
         adv_params.conn_mode = BLE_GAP_CONN_MODE_UND;
         adv_params.disc_mode = BLE_GAP_DISC_MODE_GEN;
-        rc = ble_gap_adv_start(BLE_ADDR_TYPE_PUBLIC, 0, NULL, BLE_HS_FOREVER,
+        rc = ble_gap_adv_start(own_addr_type, NULL, BLE_HS_FOREVER,
                                &adv_params, bleprph_gap_event, NULL);
         if (rc != 0) {
-            BLEPRPH_LOG(ERROR, "error enabling advertisement; rc=%d\n", rc);
+            MODLOG_DFLT(ERROR, "error enabling advertisement; rc=%d\n", rc);
             return;
         }
 
@@ -73,15 +73,15 @@ connection callbacks: ``bleprph_gap_event()``.
         switch (event->type) {
         case BLE_GAP_EVENT_CONNECT:
             /* A new connection was established or a connection attempt failed. */
-            BLEPRPH_LOG(INFO, "connection %s; status=%d ",
-                           event->connect.status == 0 ? "established" : "failed",
-                           event->connect.status);
+            MODLOG_DFLT(INFO, "connection %s; status=%d ",
+                        event->connect.status == 0 ? "established" : "failed",
+                        event->connect.status);
             if (event->connect.status == 0) {
                 rc = ble_gap_conn_find(event->connect.conn_handle, &desc);
                 assert(rc == 0);
                 bleprph_print_conn_desc(&desc);
             }
-            BLEPRPH_LOG(INFO, "\n");
+            MODLOG_DFLT(INFO, "\n");
 
             if (event->connect.status != 0) {
                 /* Connection failed; resume advertising. */
@@ -90,9 +90,9 @@ connection callbacks: ``bleprph_gap_event()``.
             return 0;
 
         case BLE_GAP_EVENT_DISCONNECT:
-            BLEPRPH_LOG(INFO, "disconnect; reason=%d ", event->disconnect.reason);
+            MODLOG_DFLT(INFO, "disconnect; reason=%d ", event->disconnect.reason);
             bleprph_print_conn_desc(&event->disconnect.conn);
-            BLEPRPH_LOG(INFO, "\n");
+            MODLOG_DFLT(INFO, "\n");
 
             /* Connection terminated; resume advertising. */
             bleprph_advertise();
@@ -100,26 +100,32 @@ connection callbacks: ``bleprph_gap_event()``.
 
         case BLE_GAP_EVENT_CONN_UPDATE:
             /* The central has updated the connection parameters. */
-            BLEPRPH_LOG(INFO, "connection updated; status=%d ",
+            MODLOG_DFLT(INFO, "connection updated; status=%d ",
                         event->conn_update.status);
-            rc = ble_gap_conn_find(event->connect.conn_handle, &desc);
+            rc = ble_gap_conn_find(event->conn_update.conn_handle, &desc);
             assert(rc == 0);
             bleprph_print_conn_desc(&desc);
-            BLEPRPH_LOG(INFO, "\n");
+            MODLOG_DFLT(INFO, "\n");
+            return 0;
+
+        case BLE_GAP_EVENT_ADV_COMPLETE:
+            MODLOG_DFLT(INFO, "advertise complete; reason=%d",
+                        event->adv_complete.reason);
+            bleprph_advertise();
             return 0;
 
         case BLE_GAP_EVENT_ENC_CHANGE:
             /* Encryption has been enabled or disabled for this connection. */
-            BLEPRPH_LOG(INFO, "encryption change event; status=%d ",
+            MODLOG_DFLT(INFO, "encryption change event; status=%d ",
                         event->enc_change.status);
             rc = ble_gap_conn_find(event->connect.conn_handle, &desc);
             assert(rc == 0);
             bleprph_print_conn_desc(&desc);
-            BLEPRPH_LOG(INFO, "\n");
+            MODLOG_DFLT(INFO, "\n");
             return 0;
 
         case BLE_GAP_EVENT_SUBSCRIBE:
-            BLEPRPH_LOG(INFO, "subscribe event; conn_handle=%d attr_handle=%d "
+            MODLOG_DFLT(INFO, "subscribe event; conn_handle=%d attr_handle=%d "
                               "reason=%d prevn=%d curn=%d previ=%d curi=%d\n",
                         event->subscribe.conn_handle,
                         event->subscribe.attr_handle,
@@ -129,6 +135,30 @@ connection callbacks: ``bleprph_gap_event()``.
                         event->subscribe.prev_indicate,
                         event->subscribe.cur_indicate);
             return 0;
+
+        case BLE_GAP_EVENT_MTU:
+            MODLOG_DFLT(INFO, "mtu update event; conn_handle=%d cid=%d mtu=%d\n",
+                        event->mtu.conn_handle,
+                        event->mtu.channel_id,
+                        event->mtu.value);
+            return 0;
+
+        case BLE_GAP_EVENT_REPEAT_PAIRING:
+            /* We already have a bond with the peer, but it is attempting to
+             * establish a new secure link.  This app sacrifices security for
+             * convenience: just throw away the old bond and accept the new link.
+             */
+
+            /* Delete the old bond. */
+            rc = ble_gap_conn_find(event->repeat_pairing.conn_handle, &desc);
+            assert(rc == 0);
+            ble_store_util_delete_peer(&desc.peer_id_addr);
+
+            /* Return BLE_GAP_REPEAT_PAIRING_RETRY to indicate that the host should
+             * continue with the pairing operation.
+             */
+            return BLE_GAP_REPEAT_PAIRING_RETRY;
+
         }
 
         return 0;

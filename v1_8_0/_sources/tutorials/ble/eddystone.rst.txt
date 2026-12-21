@@ -20,7 +20,7 @@ types:
    few minutes and allow only parties that can resolve the identifier to
    use the beacon.
 
-`This page <https://developers.google.com/beacons/eddystone>`__
+`This page <https://github.com/google/eddystone>`__
 describes the Eddystone open beacon format developed by Google.
 
 Apache Mynewt currently supports Eddystone-UID and Eddystone-URL formats
@@ -84,14 +84,14 @@ that gets called when sync takes place:
     ble_app_on_sync(void) 
     { 
         /* Generate a non-resolvable private address. */ 
-        ble\_app\_set\_addr();
+        ble_app_set_addr();
     
         /* Advertise indefinitely. */
         ble_app_advertise();
     }
     
     int 
-    main(int argc, char \*\*argv) 
+    main(int argc, char **argv)
     { 
         sysinit();
     
@@ -154,8 +154,8 @@ identifying information, and they are expected to change frequently.
 Our new function, ``ble_app_set_addr()``, makes two calls into the
 stack:
 
--  ```ble_hs_id_gen_rnd`` : Generate an nRPA.
--  ```ble_hs_id_set_rnd`` : Configure NimBLE to use the newly-generated address.
+-  ``ble_hs_id_gen_rnd``: Generate an nRPA.
+-  ``ble_hs_id_set_rnd``: Configure NimBLE to use the newly-generated address.
 
 You can click either of the function names for more detailed
 documentation.
@@ -169,8 +169,8 @@ data. This operation tells the host what data to use for the contents of
 its advertisements. The NimBLE host provides special helper functions
 for configuring eddystone advertisement data:
 
--  ```ble_eddystone_set_adv_data_uid``
--  ```ble_eddystone_set_adv_data_url`` 
+-  ``ble_eddystone_set_adv_data_uid``
+-  ``ble_eddystone_set_adv_data_url``
 
 Our application will advertise eddystone URL beacons, so we are
 interested in the second function. We reproduce the function prototype
@@ -184,7 +184,7 @@ here:
                          uint8_t  url_scheme,
                             char *url_body,
                          uint8_t  url_body_len,
-                         uint8_t  url_suffix
+                         uint8_t  url_suffix,
                           int8_t  measured_power
     )
 
@@ -214,7 +214,7 @@ arguments translate to the https://mynewt.apache.org URL:
         int rc;
 
         /* Configure an eddystone URL beacon to be advertised;
-         * URL: https://apache.mynewt.org 
+         * URL: https://mynewt.apache.org 
          */
         fields = (struct ble_hs_adv_fields){ 0 };
         rc = ble_eddystone_set_adv_data_url(&fields,
@@ -230,7 +230,7 @@ arguments translate to the https://mynewt.apache.org URL:
 
 Now that the host knows what to advertise, the next step is to actually
 begin advertising. The function to initiate advertising is:
-```ble_gap_adv_start``.
+``ble_gap_adv_start``.
 This function takes several parameters. For simplicity, we reproduce the
 function prototype here:
 
@@ -295,7 +295,7 @@ instance of the ``ble_gap_adv_params`` struct as our argument.
         struct ble_hs_adv_fields fields; int rc;
     
         /* Configure an eddystone URL beacon to be advertised;
-        * URL: https://apache.mynewt.org 
+        * URL: https://mynewt.apache.org 
         */
         fields = (struct ble_hs_adv_fields){ 0 };
         rc = ble_eddystone_set_adv_data_url(&fields,
@@ -353,7 +353,7 @@ For reference, here is the complete application source:
         int rc;
 
         /* Configure an eddystone URL beacon to be advertised;
-         * URL: https://apache.mynewt.org 
+         * URL: https://mynewt.apache.org 
          */
         fields = (struct ble_hs_adv_fields){ 0 };
         rc = ble_eddystone_set_adv_data_url(&fields,

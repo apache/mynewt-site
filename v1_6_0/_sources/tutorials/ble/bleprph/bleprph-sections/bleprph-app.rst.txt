@@ -24,8 +24,11 @@ Create a New Target
 ~~~~~~~~~~~~~~~~~~~
 
 You can create a new project instead, but this tutorial will simply use
-the previously created btshell project and add a new target for the BLE
-Peripheral
+the previously created project (for example ``my_proj1`` from the
+:doc:`BLE bare bones tutorial <../../ble_bare_bones>`) and add a new
+target for the BLE Peripheral. The board must already have the
+``@mcuboot/boot/mynewt`` bootloader loaded (see the ``nrf52_boot``
+target in the :doc:`HCI tutorial <../../blehci_project>`).
 
 .. code-block:: console
 
@@ -40,10 +43,10 @@ Peripheral
     $ newt build myperiph
     Building target targets/myperiph
     ...
-    Linking ~/dev/nrf52dk/bin/targets/myperiph/app/apps/bleprph/bleprph.elf
+    Linking ~/dev/nrf52dk/bin/targets/myperiph/app/@apache-mynewt-nimble/apps/bleprph/bleprph.elf
     Target successfully built: targets/myperiph
     $ newt create-image myperiph 1.0.0
-    App image succesfully generated: ~/dev/nrf52dk/bin/targets/myperiph/app/apps/bleprph/bleprph.img
+    App image successfully generated: ~/dev/nrf52dk/bin/targets/myperiph/app/@apache-mynewt-nimble/apps/bleprph/bleprph.img
     $ newt load myperiph
     Loading app image into slot 1
 

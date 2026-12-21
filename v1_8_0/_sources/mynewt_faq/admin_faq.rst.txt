@@ -13,38 +13,31 @@ Administrative questions:
 How do I submit a bug?
 ^^^^^^^^^^^^^^^^^^^^^^
 
-If you do not have a JIRA account sign up
-for an account on
-`JIRA <https://issues.apache.org/jira/secure/Signup!default.jspa>`__.
+Bugs are tracked as GitHub issues in the repository the bug belongs to,
+for example `mynewt-core <https://github.com/apache/mynewt-core/issues>`__,
+`mynewt-nimble <https://github.com/apache/mynewt-nimble/issues>`__,
+`mynewt-newt <https://github.com/apache/mynewt-newt/issues>`__ or
+`mynewt-newtmgr <https://github.com/apache/mynewt-newtmgr/issues>`__.
+You need a GitHub account to open an issue.
 
-Submit a request to the @dev mailing list for your JIRA username to be
-added to the Apache Mynewt (MYNEWT) project. You can view the issues on
-JIRA for the MYNEWT project without an account but you need to log in
-for reporting a bug.
-
-Log in. Choose the "MYNEWT" project. Click on the "Create" button to
-create a ticket. Choose "Bug" as the Issue Type. Fill in the bug
-description, how it is triggered, and other details.
+Open a new issue and label it as a "Bug". Fill in the bug description,
+how it is triggered, and other details. Where possible, include a
+self-contained reproduction case.
 
 How do I request a feature?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-If you do not have a JIRA account sign up for an account on
-`JIRA <https://issues.apache.org/jira/secure/Signup!default.jspa>`__.
+Feature requests are also filed as GitHub issues in the relevant
+repository, for example
+`mynewt-core <https://github.com/apache/mynewt-core/issues>`__. Label
+the issue as a "Feature" or "Enhancement" depending on the scope. Fill
+in the feature description, benefits, and any other implementation
+details. Note in the description whether you want to work on it
+yourself.
 
-Submit a request to the @dev mailing list for your JIRA username to be
-added to the Apache Mynewt (MYNEWT) project. You can view the issues on
-JIRA for the MYNEWT project without an account but you need to log in
-for reporting a bug.
-
-Log in. Choose the "MYNEWT" project. Click on the "Create" button to
-create a ticket. Choose "Wish" as the Issue Type. Fill in the feature
-description, benefits, and any other implementation details. Note in the
-description whether you want to work on it yourself.
-
-If you are not a committer and you wish to work on it, someone who is on
-the committer list will have to review your request and assign it to
-you. You will have to refer to this JIRA ticket in your pull request.
+If you plan to work on a larger feature, it is also a good idea to
+announce it on the dev@mynewt.apache.org mailing list. Refer to the
+issue in your pull request.
 
 I am not on the committer list. How do I submit a patch?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -87,7 +80,7 @@ pull request.
 
 In the comment for the pull request, include a description of the
 changes you have made and why. Github will automatically notify everyone
-on the commits@mynewt.apache.org mailing list about the newly opened
+on the notifications@mynewt.apache.org mailing list about the newly opened
 pull requests. You can open a pull request even if you don't think the
 code is ready for merging but want some discussion on the matter.
 

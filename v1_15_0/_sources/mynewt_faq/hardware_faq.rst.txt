@@ -22,10 +22,12 @@ Time Precision on nRF52
 
 **Q**: Can ``OS_TICKS_PER_SEC`` be changed per app? I'm on the nRF52 and I need better time precision than 128Hz.
 
-**A**: No, it isn't possible to change the ticks per second for a single app.  That constant is defined to be most efficient 
-for the particular MCU. 
+**A**: Yes. ``OS_TICKS_PER_SEC`` is a system configuration setting, so it can be overridden in the app or target
+``syscfg.yml``. The MCU package sets a default value that is most efficient for the particular MCU, and some MCUs
+restrict the allowed values. On the nRF52 the allowed values are 128, 256, 512 and 1024.
 
-If you need precision, the OS tick timer is probably not the right thing to use.  Take a look at :doc:`OS CPU Time <../../../../os/core_os/cputime/os_cputime>` for timer documentation. ``os_cputime`` has 1MHz frequency by default, and is enabled by default. 
+If you need precision, the OS tick timer is probably not the right thing to use.  Take a look at :doc:`OS CPU Time <../../../../os/core_os/cputime/os_cputime>` for timer documentation. ``os_cputime`` has 1MHz frequency by default (on nRF5x BSPs it is 32768Hz when the NimBLE controller is enabled),
+and is enabled by default. 
 It is recommended to use this for higher precision applications. 
 
 Size Limit on Transaction Length for nRF52

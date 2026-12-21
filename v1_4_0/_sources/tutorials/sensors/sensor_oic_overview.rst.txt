@@ -38,7 +38,7 @@ Ensure that you meet the following prerequisites before continuing with the tuto
 -  Complete the :doc:`Enabling an Off-Board Sensor in an Existing Application
    Tutorial <sensor_nrf52_bno055>`
 -  Install the Mynewt Smart Device Controller on an iOS or Android
-   Device. See the :doc:`Sensor Tutorials Overview <sensors>` on how to install
+   Device. See the :doc:`Sensor Tutorials Overview <sensors_framework>` on how to install
    the Mynewt Smart Device Controller app.
 
 Overview of OIC Support in the Sensor Framework
@@ -58,7 +58,7 @@ The sensor package (``hw/sensor``) defines the following syscfg settings
 for OIC support:
 
 -  ``SENSOR_OIC``: This setting specifies whether to enable sensor OIC
-   server support. The setting is enabled by default. The sensor package
+   server support. The setting is disabled by default. The sensor package
    includes the ``net/oic`` package for the OIC support when this
    setting is enabled. The ``OC_SERVER`` syscfg setting that specifies
    whether to enable OIC server support in the ``net/oic`` package must

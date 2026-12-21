@@ -8,6 +8,17 @@ used.
 To create output for this demo, I'm including the 'test/crash_test' package
 while building the 'slinky' app.
 
+.. note::
+
+   The console, gdb and newtmgr output in this section is illustrative
+   and was captured with an older Mynewt release, before newtmgr was
+   replaced by the mcumgr-based ``mgmt/smp`` code. Function names
+   (e.g. ``nmgr_handle_req()``, ``crash_test_nmgr_write()``), file names,
+   addresses and line numbers will differ with current releases (the
+   crash test management handler is now ``crash_test_mgmt_write()`` in
+   ``test/crash_test/src/crash_mgmt.c``), but the techniques shown still
+   apply.
+
 Crash with Console
 ------------------
 When system restarts due to an error, we always attempt to do it
@@ -41,10 +52,10 @@ For example:
 
 .. code-block:: console
 
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ arm-elf-linux-gdb bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf
+    $ arm-elf-linux-gdb bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf
     GNU gdb (GDB) 7.8.1
       ...
-    Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.
+    Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.
     (gdb) list *0x00014e58
     0x14e58 is in crash_device (repos/apache-mynewt-core/test/crash_test/src/crash_test.c:47).
     42	    if (!strcmp(how, "div0")) {
@@ -150,12 +161,12 @@ show what to do with the output above.
 
 .. code-block:: console
     
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ arm-elf-linux-gdb bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf
+    $ arm-elf-linux-gdb bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf
     GNU gdb (GDB) 7.8.1
     Copyright (C) 2014 Free Software Foundation, Inc.
     ...
     No symbol table is loaded.  Use the "file" command.
-    Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.
+    Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.
     (gdb) list *0x0001501b
     0x1501b is in crash_test_nmgr_write (repos/apache-mynewt-core/test/crash_test/src/crash_nmgr.c:68).
     63	    if (rc != 0) {
@@ -266,9 +277,9 @@ newtmgr coredump management commands are handled by imgmgr. You can query whethe
 
 .. code-block:: console
     
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ newtmgr -c ttys005 image corelist
+    $ newtmgr -c ttys005 image corelist
     Corefile present
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ newtmgr -c ttys005 image coredownload -e core.elf
+    $ newtmgr -c ttys005 image coredownload -e core.elf
     0
     512
     1024
@@ -276,7 +287,7 @@ newtmgr coredump management commands are handled by imgmgr. You can query whethe
      ...
     65676
     Done writing core file to core.elf; hash=7e20dcdd136c6796fcb2a51e7384e90800d2ec045f2ee088af32529e929e2130
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ newtmgr -c ttys005 image coreerase
+    $ newtmgr -c ttys005 image coreerase
     Done
 
 I specified option '-e' to coredownload command. This converts the internal data representation to ELF file; a format that gdb understands.
@@ -286,9 +297,12 @@ Coredump Analysis Offline
 
 Not all GDB configurations support corefiles. Specifically for the
 architecture we're showing here, 'arm-none-eabi-gdb' does not have it
-built in. However, 'arm-elf-linux-gdb' does.
+built in. However, a gdb built with support for an ARM Linux target does,
+for example ``gdb-multiarch`` on Debian/Ubuntu, the system ``gdb`` on
+Fedora (built with ``--enable-targets=...,arm-linux-gnu``), or a gdb
+built from source with ``--target=arm-elf-linux`` ('arm-elf-linux-gdb').
 
-Here's how I built it with MacOS:
+Here's how I built 'arm-elf-linux-gdb' with MacOS:
 
 .. code-block:: console
     
@@ -316,7 +330,7 @@ the corefile.
 
 .. code-block:: console
     
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ arm-elf-linux-gdb bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf core.elf 
+    $ arm-elf-linux-gdb bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf core.elf 
     GNU gdb (GDB) 7.8.1
     Copyright (C) 2014 Free Software Foundation, Inc.
     License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
@@ -332,7 +346,7 @@ the corefile.
     For help, type "help".
     Type "apropos word" to search for commands related to "word"...
     No symbol table is loaded.  Use the "file" command.
-    Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.
+    Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.
     [New process 1]
     #0  0x00014f28 in crash_device (
          how=how@entry=0x20001dc8 <os_main_stack+3904> "div0")
@@ -398,10 +412,10 @@ find the stacks.
 
 .. code-block:: console
 
-    [marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ newt debug slinky_nrf52
-    Debugging bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf
+    $ newt debug slinky_nrf52
+    Debugging bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf
      ...
-    Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.
+    Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.
     os_tick_idle (ticks=128)
          at repos/apache-mynewt-core/hw/mcu/nordic/nrf52xxx/src/hal_os_tick.c:164
     164	    if (ticks > 0) {
@@ -519,7 +533,7 @@ the default networking memory pool, msys_1.
     
     Prints all mbufs in the first msys pool.  Both allocated and unallocated mbufs
     are printed.
-    (gdb) mn_msys1_free_print
+    (gdb) mn_msys1_free_list
     Mbuf addr: 0x20002138
      ....
     Mbuf addr: 0x20002b7c
@@ -533,13 +547,13 @@ has been set up, it'll write a record either when system is asked
 to reset (managed reset), or when system is coming back after an
 unexpected reset.
 
-To facilitate the latter, you should include a call from main()
+To facilitate the latter, you should include a call from mynewt_main()
 to reboot package, reporting what HAL is telling you.
 
 .. code-block:: c
 
     int
-    main(int argc, char **argv)
+    mynewt_main(int argc, char **argv)
     {
 
         sysinit();
@@ -553,5 +567,5 @@ As you remember, exit via assert() and unhandled interrupt is going
 via the dumper. So these kind of reboots will show up as 'SOFT' reset.
 
 Restarts due to hardware watchdog will show up here, however. You can also
-add a printout to beginning of main(), outputting what hal_reset_cause_str()
+add a printout to beginning of mynewt_main(), outputting what hal_reset_cause_str()
 returns. That will generate a report on the console.

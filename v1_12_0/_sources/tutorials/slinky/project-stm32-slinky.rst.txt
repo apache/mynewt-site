@@ -23,9 +23,9 @@ Create a New Project
 ~~~~~~~~~~~~~~~~~~~~
 
 Create a new project if you do not have an existing one. You can skip
-this step and proceed to `Create the Targets` if you
+this step and proceed to `Create the Targets`_ if you
 already have a project created or completed the 
-:doc:`Sim Slinky <project-slinky>` tutorial.
+:doc:`Sim Slinky <project-sim-slinky>` tutorial.
 
 .. code-block:: console
 
@@ -33,13 +33,12 @@ already have a project created or completed the
     Downloading project skeleton from apache/mynewt-blinky...
     ...
     Installing skeleton in slinky...
-    Project slink successfully created
+    Project slinky successfully created.
     $ cd slinky
     $ newt upgrade
-    Downloading repository mynewt-core (commit: master) ...
-    ...
-    apache-mynewt-core successfully upgraded to version 1.7.0
-    mcuboot successfully upgraded to version 1.3.1
+    Upgrading apache-mynewt-core to version 1.16.0
+    Upgrading apache-mynewt-nimble to version 1.11.0
+    Upgrading mcuboot to version 2.5.0
 
 Create the Targets
 ~~~~~~~~~~~~~~~~~~~
@@ -55,7 +54,7 @@ to create a bootloader target. We name the target ``stm32_boot``.
     $ newt target create stm32_boot
     $ newt target set stm32_boot bsp=@apache-mynewt-core/hw/bsp/olimex_stm32-e407_devboard
     $ newt target set stm32_boot build_profile=optimized
-    $ newt target set stm32_boot target.app=@mcuboot/boot/mynewt
+    $ newt target set stm32_boot app=@mcuboot/boot/mynewt
 
 Run the following ``newt target`` commands to create a target for the
 Slinky application. We name the target ``stm32_slinky``.
@@ -79,12 +78,10 @@ Run the ``newt build stm32_boot`` command to build the bootloader:
     Compiling repos/mcuboot/boot/bootutil/src/caps.c
     Compiling repos/mcuboot/boot/bootutil/src/encrypted.c
     Compiling repos/mcuboot/boot/bootutil/src/bootutil_misc.c
-    Compiling repos/apache-mynewt-core/apps/slinky/src/main.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ec.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ec256.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ed25519.c
+    Compiling repos/mcuboot/boot/mynewt/src/main.c
+    Compiling repos/mcuboot/boot/bootutil/src/image_ecdsa.c
     Compiling repos/mcuboot/boot/bootutil/src/image_rsa.c
-    Compiling repos/apache-mynewt-core/boot/split/src/split_config.c
+    Compiling repos/mcuboot/boot/bootutil/src/loader.c
           ...
     Archiving @apache-mynewt-core_util_rwlock.a
     Archiving @apache-mynewt-core_util_streamer.a
@@ -97,14 +94,13 @@ application:
 
 .. code-block:: console
 
-    $newt build stm32_slinky
+    $ newt build stm32_slinky
     Building target targets/stm32_slinky
     Compiling repos/mcuboot/boot/bootutil/src/caps.c
     Compiling repos/mcuboot/boot/bootutil/src/encrypted.c
     Compiling repos/mcuboot/boot/bootutil/src/bootutil_misc.c
     Compiling repos/apache-mynewt-core/apps/slinky/src/main.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ec.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ec256.c
+    Compiling repos/mcuboot/boot/bootutil/src/image_ecdsa.c
     Compiling repos/mcuboot/boot/bootutil/src/image_ed25519.c
     Compiling repos/mcuboot/boot/bootutil/src/image_rsa.c
     Compiling repos/apache-mynewt-core/boot/split/src/split_config.c
@@ -125,8 +121,8 @@ sign the application image. You may assign an arbitrary version (e.g.
 
 .. code-block:: console
 
-    newt create-image stm32_slinky 1.0.0
-    App image succesfully generated: ~/dev/slinky/bin/targets/stm32_slinky/app/apps/slinky/slinky.img
+    $ newt create-image stm32_slinky 1.0.0
+    App image successfully generated: ~/dev/slinky/bin/targets/stm32_slinky/app/@apache-mynewt-core/apps/slinky/slinky.img
     $
 
 Connect to the Board
@@ -207,8 +203,8 @@ serial connection uses. The format of the port name is platform
 dependent:
 
 -  Mac OS uses the format ``tty.usbserial-<some identifier>``.
--  Linux uses the format ``TTYUSB<N>``, where ``N`` is a number. For
-   example, TTYUSB2.
+-  Linux uses the format ``ttyUSB<N>``, where ``N`` is a number. For
+   example, ``ttyUSB2``.
 -  MinGW on Windows uses the format ``ttyS<N>``, where ``N`` is a
    number. You must map the port name to a Windows COM port:
    ``/dev/ttyS<N>`` maps to ``COM<N+1>``. For example, ``/dev/ttyS2``
@@ -243,7 +239,7 @@ profile for the serial port. We name the connection profile
     Connection profile stm32serial successfully added
     $
 
-You can run the ``newt conn show`` command to see all the newtmgr
+You can run the ``newtmgr conn show`` command to see all the newtmgr
 connection profiles:
 
 .. code-block:: console

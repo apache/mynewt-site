@@ -26,11 +26,17 @@ First, we'll define the GATT Services in ``apps/air_quality/src/bleprph.h``. Be 
     #define CO2_SNS_STRING "SenseAir K30 CO2 Sensor"
     #define CO2_SNS_VAL           0xBEAD
 
-    uint16_t gatt_co2_val; 
+    extern uint16_t gatt_co2_val;
 
 You can use any hex values you choose for the sensor type and sensor values, and you can even forget the sensor type and sensor string definitions altogether but they make the results look nice in our Bluetooth App for Mac OS X and iOS.
 
+Since ``bleprph.h`` is included by several source files, it only declares
+``gatt_co2_val`` as ``extern``; the variable itself is defined in
+``gatt_svr.c`` below.
+
 Next we'll add those services to ``apps/air_quality/src/gatt_svr.c``.
+Add the following declarations below the existing
+``gatt_svr_chr_access_sec_test()`` declaration:
 
 .. code-block:: c
 
@@ -38,7 +44,8 @@ Next we'll add those services to ``apps/air_quality/src/gatt_svr.c``.
     gatt_svr_sns_access(uint16_t conn_handle, uint16_t attr_handle,
         struct ble_gatt_access_ctxt *ctxt,
         void *arg);
-        
+
+    uint16_t gatt_co2_val;
     static uint16_t gatt_co2_val_len;
 
 Make sure it is added as *primary* service.
@@ -57,7 +64,7 @@ Make sure it is added as *primary* service.
                 .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_READ_ENC,
             }, {
                 /*** Characteristic: Static value. */
-                .uuid = &gatt_svr_chr_sec_test_static_uuid,.u
+                .uuid = &gatt_svr_chr_sec_test_static_uuid.u,
                 .access_cb = gatt_svr_chr_access_sec_test,
                 .flags = BLE_GATT_CHR_F_READ |
                          BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC,
@@ -88,7 +95,9 @@ Make sure it is added as *primary* service.
         };
                 
 
-Next we need to tell the GATT Server how to handle requests for CO2 readings :
+Next we need to tell the GATT Server how to handle requests for CO2
+readings. Add the following function below the ``gatt_svr_chr_write()``
+function, which it uses:
 
 .. code-block:: c
 
@@ -106,7 +115,7 @@ Next we need to tell the GATT Server how to handle requests for CO2 readings :
         case CO2_SNS_TYPE:
             assert(ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR);
             rc = os_mbuf_append(ctxt->om, CO2_SNS_STRING, sizeof CO2_SNS_STRING);
-            BLEPRPH_LOG(INFO, "CO2 SENSOR TYPE READ: %s\n", CO2_SNS_STRING);
+            MODLOG_DFLT(INFO, "CO2 SENSOR TYPE READ: %s\n", CO2_SNS_STRING);
             return rc == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
 
         case CO2_SNS_VAL:
@@ -141,7 +150,7 @@ We'll need a task handler with an event queue for the CO2 readings.
     struct os_task co2_task;
     bssnz_t os_stack_t co2_stack[CO2_STACK_SIZE];
 
-And of course we'll need to go to our ``main()`` and do all the standard task and event setup we normally do by adding the following:
+And of course we'll need to go to our ``mynewt_main()`` and do all the standard task and event setup we normally do by adding the following:
 
 .. code-block:: c
 
@@ -156,7 +165,8 @@ And of course we'll need to go to our ``main()`` and do all the standard task an
                 co2_stack, CO2_STACK_SIZE);
                 
 
-We'll also need to add a task handler -- since we initialized it above:
+We'll also need to add a task handler -- since we initialized it above.
+Add it above ``mynewt_main()``:
 
 .. code-block:: c
 
@@ -174,7 +184,8 @@ We'll also need to add a task handler -- since we initialized it above:
         }
     }
 
-And finally, we'll take care of that ``co2_read_event()`` function:
+And finally, we'll take care of that ``co2_read_event()`` function. Add
+it above ``co2_task_handler()``:
 
 .. code-block:: c
 

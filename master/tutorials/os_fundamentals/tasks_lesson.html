@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -172,6 +174,9 @@
   </option>
   <option value="/master" selected="selected" >
     Version: master
+  </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
   </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
@@ -352,10 +357,11 @@ is in order. Now let’s get started!</p>
 <section id="default-main-task">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">Default Main Task</a><a class="headerlink" href="#default-main-task" title="Link to this heading">¶</a></h2>
 <p>During Mynewt system startup, Mynewt creates a default main task and
-executes the application <code class="docutils literal notranslate"><span class="pre">main()</span></code> function in the context of this
-task. The main task priority defaults to 127 and can be configured with
+executes the application <code class="docutils literal notranslate"><span class="pre">mynewt_main()</span></code> function in the context of
+this task. (Older applications name this function <code class="docutils literal notranslate"><span class="pre">main()</span></code>; that name
+is still accepted.) The main task priority defaults to 127 and can be configured with
 the <code class="docutils literal notranslate"><span class="pre">OS_MAIN_TASK_PRIO</span></code> system configuration setting.</p>
-<p>The blinky application only has the <code class="docutils literal notranslate"><span class="pre">main</span></code> task. The <code class="docutils literal notranslate"><span class="pre">main()</span></code>
+<p>The blinky application only has the <code class="docutils literal notranslate"><span class="pre">main</span></code> task. The <code class="docutils literal notranslate"><span class="pre">mynewt_main()</span></code>
 function executes an infinite loop that toggles the led and sleeps for
 one second.</p>
 </section>
@@ -444,7 +450,7 @@ our main function clean.</p>
 <span class="w">    </span><span class="n">work_stack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="n">os_stack_t</span><span class="p">)</span><span class="o">*</span><span class="n">WORK_STACK_SIZE</span><span class="p">);</span>
 
 <span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="n">work_stack</span><span class="p">);</span>
-<span class="w">    </span><span class="n">os_task_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">work_task</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;work&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">work_task_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">os_task_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">work_task</span><span class="p">,</span><span class="w"> </span><span class="s">"work"</span><span class="p">,</span><span class="w"> </span><span class="n">work_task_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
 <span class="w">            </span><span class="n">WORK_TASK_PRIO</span><span class="p">,</span><span class="w"> </span><span class="n">OS_WAIT_FOREVER</span><span class="p">,</span><span class="w"> </span><span class="n">work_stack</span><span class="p">,</span>
 <span class="w">            </span><span class="n">WORK_STACK_SIZE</span><span class="p">);</span>
 
@@ -452,10 +458,10 @@ our main function clean.</p>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Add the call to <code class="docutils literal notranslate"><span class="pre">init_tasks()</span></code> in <code class="docutils literal notranslate"><span class="pre">main()</span></code> before the <code class="docutils literal notranslate"><span class="pre">while</span></code>
-loop:</p>
+<p>Add the call to <code class="docutils literal notranslate"><span class="pre">init_tasks()</span></code> in <code class="docutils literal notranslate"><span class="pre">mynewt_main()</span></code> before the
+<code class="docutils literal notranslate"><span class="pre">while</span></code> loop:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span>
-<span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span>
+<span class="nf">mynewt_main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span>
 <span class="p">{</span>
 
 <span class="w">        </span><span class="p">...</span>
@@ -482,7 +488,7 @@ order to create a task. This is a general case for a new task called
 mytask:</p>
 <p><strong>1)</strong> Define a new task, task stack, and priority:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* My Task */</span>
-<span class="k">struct</span><span class="w"> </span><span class="nc">os_task</span><span class="w"> </span><span class="n">mytask</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">os_task</span><span class="w"> </span><span class="n">mytask</span><span class="p">;</span>
 <span class="cm">/* My Task Stack */</span>
 <span class="cp">#define MYTASK_STACK_SIZE OS_STACK_ALIGN(256)</span>
 <span class="n">os_stack_t</span><span class="w"> </span><span class="n">mytask_stack</span><span class="p">[</span><span class="n">MYTASK_STACK_SIZE</span><span class="p">];</span>
@@ -501,7 +507,7 @@ mytask:</p>
 </pre></div>
 </div>
 <p><strong>3)</strong> Initialize the task:</p>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">os_task_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mytask</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;mytask&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">mytask_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">os_task_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mytask</span><span class="p">,</span><span class="w"> </span><span class="s">"mytask"</span><span class="p">,</span><span class="w"> </span><span class="n">mytask_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
 <span class="w">            </span><span class="n">MYTASK_PRIO</span><span class="p">,</span><span class="w"> </span><span class="n">OS_WAIT_FOREVER</span><span class="p">,</span><span class="w"> </span><span class="n">mytask_stack</span><span class="p">,</span>
 <span class="w">            </span><span class="n">MYTASK_STACK_SIZE</span><span class="p">);</span>
 </pre></div>
@@ -532,7 +538,7 @@ which is defined in the MCU, by the number of seconds we wish to delay.</p>
 <span class="w">    </span><span class="n">hal_gpio_init_out</span><span class="p">(</span><span class="n">g_led_pin</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
 
 <span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">os_sched_get_current_t</span><span class="o">:</span><span class="n">ask</span><span class="p">();</span>
+<span class="w">        </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">os_sched_get_current_task</span><span class="p">();</span>
 <span class="w">        </span><span class="n">assert</span><span class="p">(</span><span class="n">t</span><span class="o">-&gt;</span><span class="n">t_func</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">work_task_handler</span><span class="p">);</span>
 <span class="w">        </span><span class="cm">/* Do work... */</span>
 <span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
@@ -546,13 +552,13 @@ which is defined in the MCU, by the number of seconds we wish to delay.</p>
 </pre></div>
 </div>
 <p>In order to notice the LED changing, modify the time delay in
-<code class="docutils literal notranslate"><span class="pre">main()</span></code> to blink at a higher frequency.</p>
+<code class="docutils literal notranslate"><span class="pre">mynewt_main()</span></code> to blink at a higher frequency.</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">os_time_delay</span><span class="p">(</span><span class="n">OS_TICKS_PER_SEC</span><span class="o">/</span><span class="mi">10</span><span class="p">);</span>
 </pre></div>
 </div>
 <p>Before we run the app, let’s predict the behavior. With the newest
 additions to <code class="docutils literal notranslate"><span class="pre">work_task_handler()</span></code>, our first action will be to sleep
-for three seconds. This allows the <code class="docutils literal notranslate"><span class="pre">main</span></code> task, running <code class="docutils literal notranslate"><span class="pre">main()</span></code>, to
+for three seconds. This allows the <code class="docutils literal notranslate"><span class="pre">main</span></code> task, running <code class="docutils literal notranslate"><span class="pre">mynewt_main()</span></code>, to
 take over the CPU and blink to its heart’s content. After three seconds,
 <code class="docutils literal notranslate"><span class="pre">work_task</span></code> will wake up and be made <em>ready to run</em>. This causes it to
 preempt the <code class="docutils literal notranslate"><span class="pre">main</span></code> task. The LED will then remain lit for a short

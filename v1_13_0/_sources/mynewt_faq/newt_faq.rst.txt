@@ -12,7 +12,7 @@ Mynewt FAQ - Newt
 the application it says something like: 18764 bytes. What does this mean?
 
 **A**: Elfs have a lot of extra information. newt size will show the are in flash that is used which better matches the 
-``blinky.elf.bin`` file. Try ``running newt -ldebug build -v <your-target>`` and you will see something like this: 
+``blinky.elf.bin`` file. Try running ``newt -ldebug build -v <your-target>`` and you will see something like this: 
 
 .. code-block:: console 
 

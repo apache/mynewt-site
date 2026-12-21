@@ -85,12 +85,16 @@ The below procedure can be used to set up a Debian-based Linux system
 will need to substitute invocations of *apt-get* in the below steps with
 the package manager that your distro uses.
 
-Installing GCC/libc that will produce 32-bit executables
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Installing GCC/libc
+~~~~~~~~~~~~~~~~~~~
+
+The native (sim) target is built with the host compiler and produces
+executables for the host architecture, so the standard gcc and libc
+development packages are sufficient:
 
 .. code-block:: console
 
-    $ sudo apt-get install gcc-multilib libc6-i386
+    $ sudo apt-get install gcc libc6-dev
 
 Installing GDB
 ~~~~~~~~~~~~~~

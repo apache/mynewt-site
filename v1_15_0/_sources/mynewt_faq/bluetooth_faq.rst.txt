@@ -20,10 +20,10 @@ to advertise to a whole group of devices and it needs to be relatively time-prec
 but it's okay if there's a delay as long as it's deterministic. 
 
 **A**: With extended advertising you can enable an advertising instance for exactly 1 advertising event but there will 
-be some delay before controller starts advertising which depends on the level of precision. The NimBLE controller always 
-schedules the 1st advertising event with a constant 5ms delay. However, if there are other things scheduled in the 
-controller it may need to schedule it later so it’s not guaranteed to be deterministic. Periodic advertising is currently 
-not supported.
+be some delay before controller starts advertising which depends on the level of precision. The NimBLE controller 
+schedules the 1st advertising event with a random delay of up to 10ms. However, if there are other things scheduled in the 
+controller it may need to schedule it later so it's not guaranteed to be deterministic. Periodic advertising is supported 
+(``BLE_PERIODIC_ADV`` setting).
 
 
 Supported Bluetooth Radio Transceivers
@@ -34,7 +34,7 @@ Bluetooth radio that can be integrated using the HCI, we can use the NimBLE host
 specs of the Bluetooth radio?
 
 **A**: You should be able to run the NimBLE host against pretty much any controller using HCI. We have a BLE controller 
-implementation for Nordic only, but host (in theory) should work with all. More likely, it will work with 5.0 controller. 
+implementation for Nordic nRF5x and Dialog DA1469x (CMAC) only, but host (in theory) should work with all. More likely, it will work with 5.0 controller. 
 For 4.x controllers it may fail on initialization since we do not check controller features - but this can be fixed as 
 for other radio transceivers. For example, there's NXP KW41Z which has BLE-compatible radio documented. However, NXP 
 documentation is more or less a description of zillions of different registers so not as friendly as the one from Nordic 
@@ -58,7 +58,7 @@ central and peripheral roles. Does that mean the “device running NimBLE” can
 the centrals (using ``ble_gap_update_params``). 
 
 Of course, you will also need to build the Mynewt image device with a configuration suitable for 32 concurrent connections 
-(e.g., ``NIMBLE_MAX_CONNECTIONS=32``, etc.)
+(e.g., ``BLE_MAX_CONNECTIONS=32``, etc.)
 
 ``blemesh`` Forgets All Keys on Restart
 ---------------------------------------
@@ -67,11 +67,10 @@ Of course, you will also need to build the Mynewt image device with a configurat
 how can I implement key persistence myself? Is there any API to obtain / provide mesh keys before the mesh node is started? 
 I found bt_mesh_provision, but the comment there seems to indicate that this is not the right way to use it.
   
-**A**: Mesh implementations do not persist keys at the moment. There is a plan to add it but not sure about timeline. It 
-probably needs to be implemented inside mesh implementation so there's no API, but if you'd like to hack something I suggest 
-taking a look at shell.c and testing.c - there are some testing functions to add/display keys. Another area to look if you 
-actually want to persist keys to flash is ``net/nimble/host/store/config/src/ble_store_config.c``.  This is the code that 
-persists and restores security material for (non-mesh) Bluetooth.
+**A**: No. The mesh implementation persists its state (including keys) in the system configuration (``sys/config``)
+storage when the ``BLE_MESH_SETTINGS`` setting is enabled (it is enabled by default). Make sure the application uses
+a persistent ``sys/config`` backend (e.g. FCB or littlefs). For reference, the code that persists and restores security
+material for (non-mesh) Bluetooth is in ``nimble/host/store/config/src/ble_store_config.c`` in the mynewt-nimble repository.
 
 L2CAP Connection
 ----------------
@@ -80,7 +79,7 @@ L2CAP Connection
 ``action``, and ``oob``. What is ``psm``, and what is the value of that parameter in the btshell command ``l2cap-connect``? How 
 do I set the parameters ``action`` and ``oob``?
 
-**A**: ``psm`` stands for Protocol Service Multiplexer. You pass the ``psm`` value to either ``l2-cap-connect`` or 
+**A**: ``psm`` stands for Protocol Service Multiplexer. You pass the ``psm`` value to either ``l2cap-connect`` or 
 ``l2cap-create-server``. The parameters ``action`` and ``oob`` are just passing constant values as defined in the API. 
 
 Bitbang, BLE Mesh, BLE Advertising
@@ -192,7 +191,7 @@ Multicast Messaging and Group Messaging
 
 **Q**: Is it possible to send a broadcast message by one of the devices present in the mesh (e.g. broadcast an event which happened)? Something like a push notification instead of continuously polling for it by a client. 
 
-**A**: It is possible to do so with a publish model. Group address or virtual address should help here, according to the Mesh spec. There is no real documentation on it but you can try it out on our ``btmesh_shell`` app. There is a ``shell.c`` file which exposes configuration client which you can use for testing (e.g. you can subscribe to virtual addresses). You can also trigger sending messages to devices. By playing with the ``dst`` command, you probably should be able to set destination to some group. However, since we do not support the provisioner role, there is a command provision which sets fixed keys so you can create a mesh network out of a couple of nodes without the actual provisioner. 
+**A**: It is possible to do so with a publish model. Group address or virtual address should help here, according to the Mesh spec. There is no real documentation on it but you can try it out on our ``blemesh_shell`` app. There is a ``shell.c`` file which exposes configuration client which you can use for testing (e.g. you can subscribe to virtual addresses). You can also trigger sending messages to devices. By playing with the ``dst`` command, you probably should be able to set destination to some group. The provisioner role is supported as well (``BLE_MESH_PROVISIONER`` setting). For quick testing there is also a command provision which sets fixed keys so you can create a mesh network out of a couple of nodes without the actual provisioner. 
 
 Read the Value of a Characteristic of a Peripheral Device from a Central Device
 -------------------------------------------------------------------------------

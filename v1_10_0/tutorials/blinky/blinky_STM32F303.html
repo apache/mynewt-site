@@ -45,7 +45,7 @@
           <link rel="search" title="Search" href="../../search.html"/>
       <link rel="top" title="Apache Mynewt latest documentation" href="../../index.html"/>
           <link rel="up" title="Project Blinky" href="blinky.html"/>
-          <link rel="next" title="Enabling The Console and Shell for Blinky" href="blinky_console.html"/>
+          <link rel="next" title="Pin Wheel Modifications to “Blinky” on STM32F3 Discovery" href="blinky_pin-wheel-mods.html"/>
           <link rel="prev" title="Blinky, your “Hello World!”, on STM32F4-Discovery" href="blinky_stm32f4disc.html"/> 
 
     
@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -173,6 +175,9 @@
   <option value="/master" >
     Version: master
   </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
+  </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
   </option>
@@ -244,6 +249,7 @@
 <li class="toctree-l3"><a class="reference internal" href="rbnano2.html">Blinky on RedBear Nano 2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="blinky_stm32f4disc.html">Blinky on STM32F4-Discovery</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Blinky on STM32F303-Discovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blinky_pin-wheel-mods.html">Pin Wheel Mods on STM32F303-Discovery</a></li>
 <li class="toctree-l3"><a class="reference internal" href="blinky_console.html">Add Console and Shell to Blinky</a></li>
 </ul>
 </li>
@@ -329,7 +335,7 @@ re-use that project.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ mkdir ~/dev
 $ cd ~/dev
 $ newt new myproj
-Downloading project skeleton from apache/incubator-mynewt-blinky...
+Downloading project skeleton from apache/mynewt-blinky...
 Installing skeleton in myproj...
 Project myproj successfully created.
 
@@ -340,20 +346,16 @@ $ cd myproj
 </section>
 <section id="install-dependencies">
 <h2>Install dependencies<a class="headerlink" href="#install-dependencies" title="Link to this heading">¶</a></h2>
-<p>Now you can install this into the project using:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ newt install -v
-Downloading repository description for apache-mynewt-core... success!
-...
-apache-mynewt-core successfully installed version 0.7.9-none
-...
-Downloading repository description for mynewt_stm32f3... success!
-Downloading repository mynewt_stm32f3
-...
-Resolving deltas: 100% (65/65), done.
-Checking connectivity... done.
-mynewt_stm32f3 successfully installed version 0.0.0-none
+<p>Now you can install the project dependencies using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ newt upgrade
+Upgrading apache-mynewt-core to version 1.16.0
+Upgrading apache-mynewt-nimble to version 1.11.0
+Upgrading mcuboot to version 2.5.0
 </pre></div>
 </div>
+<p>The STM32F3-Discovery BSP (<code class="docutils literal notranslate"><span class="pre">hw/bsp/stm32f3discovery</span></code>) is part of the
+<code class="docutils literal notranslate"><span class="pre">apache-mynewt-core</span></code> repository, so no additional repositories are
+needed.</p>
 </section>
 <section id="create-targets">
 <h2>Create targets<a class="headerlink" href="#create-targets" title="Link to this heading">¶</a></h2>
@@ -389,16 +391,18 @@ targets/stmf3_boot
 <h2>Build the target executables<a class="headerlink" href="#build-the-target-executables" title="Link to this heading">¶</a></h2>
 <p>To build the images, use the <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">build</span></code> command below.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ newt build stmf3_blinky
+Building target targets/stmf3_blinky
    ...
-Archiving stm32f3discovery.a
-Linking blinky.elf
-App successfully built: ~/dev/myproj/bin/stmf3_blinky/apps/blinky/blinky.elf
+Archiving @apache-mynewt-core_hw_bsp_stm32f3discovery.a
+   ...
+Linking ~/dev/myproj/bin/targets/stmf3_blinky/app/apps/blinky/blinky.elf
+Target successfully built: targets/stmf3_blinky
 
 $ newt build stmf3_boot
-Compiling log_shell.c
-Archiving log.a
-Linking boot.elf
-App successfully built: ~/dev/myproj/bin/stmf3_boot/apps/boot/boot.elf
+Building target targets/stmf3_boot
+   ...
+Linking ~/dev/myproj/bin/targets/stmf3_boot/app/@mcuboot/boot/mynewt/mynewt.elf
+Target successfully built: targets/stmf3_boot
 </pre></div>
 </div>
 </section>
@@ -408,8 +412,7 @@ App successfully built: ~/dev/myproj/bin/stmf3_boot/apps/boot/boot.elf
 newt. Use the <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">create-image</span></code> command to perform this action. Here
 we assign this image an arbitrary version <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>create-image<span class="w"> </span>stmf3_blinky<span class="w"> </span><span class="m">1</span>.2.3
-<span class="go">App image successfully generated: ~/dev/myproj/bin/stmf3_blinky/apps/blinky/blinky.img</span>
-<span class="go">Build manifest:~/dev/myproj/bin/stmf3_blinky/apps/blinky/manifest.json</span>
+<span class="go">App image successfully generated: ~/dev/myproj/bin/targets/stmf3_blinky/app/apps/blinky/blinky.img</span>
 </pre></div>
 </div>
 </section>
@@ -433,6 +436,12 @@ board.</p>
 $ newt -v load stmf3_blinky
 </pre></div>
 </div>
+<p>By default the images are loaded with OpenOCD (the BSP sets
+<code class="docutils literal notranslate"><span class="pre">MYNEWT_DOWNLOADER:</span> <span class="pre">openocd</span></code>). To use a different tool, override the
+<code class="docutils literal notranslate"><span class="pre">MYNEWT_DOWNLOADER</span></code> setting in your targets, for example
+<code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">target</span> <span class="pre">amend</span> <span class="pre">stmf3_blinky</span> <span class="pre">syscfg=MYNEWT_DOWNLOADER=stflash</span></code>.
+Supported values include <code class="docutils literal notranslate"><span class="pre">openocd</span></code>, <code class="docutils literal notranslate"><span class="pre">jlink</span></code>, <code class="docutils literal notranslate"><span class="pre">stflash</span></code> and
+<code class="docutils literal notranslate"><span class="pre">stm32_programmer_cli</span></code>.</p>
 </section>
 <section id="watch-the-led-blink">
 <h2>Watch the LED blink<a class="headerlink" href="#watch-the-led-blink" title="Link to this heading">¶</a></h2>
@@ -461,7 +470,7 @@ signing up for appropriate mailing lists on our <a class="reference external" hr
                   
     <div class="rst-footer-buttons row" role="navigation" aria-label="footer navigation">
       
-        <a href="blinky_console.html" class="btn btn-neutral float-right" title="Enabling The Console and Shell for Blinky" accesskey="n">Next: Enabling The Console and Shell for Blinky <span class="fa fa-arrow-circle-right"></span></a>
+        <a href="blinky_pin-wheel-mods.html" class="btn btn-neutral float-right" title="Pin Wheel Modifications to “Blinky” on STM32F3 Discovery" accesskey="n">Next: Pin Wheel Modifications to “Blinky” on STM32F3 Discovery <span class="fa fa-arrow-circle-right"></span></a>
       
       
         <a href="blinky_stm32f4disc.html" class="btn btn-neutral" title="Blinky, your “Hello World!”, on STM32F4-Discovery" accesskey="p"><span class="fa fa-arrow-circle-left"></span> Previous: Blinky, your “Hello World!”, on STM32F4-Discovery</a>

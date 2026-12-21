@@ -18,7 +18,7 @@ Mynewt packages organized in a specific way for redistribution.
 What differentiates a repository from a Mynewt project is the presence
 of a ``repository.yml`` file describing the repository. This will be
 described below. For a basic understanding of repositories you may read
-the :doc:`Newt Tool Guide <../../../../newt/index>` and :doc:`How to
+the :doc:`Newt Tool Guide <../../newt/index>` and :doc:`How to
 create repos <create_repo>`.
 
 **Note:** For the remainder of this document we'll use the term repo as
@@ -64,10 +64,10 @@ repos:
 .. code-block:: yaml
 
     project.repositories:
-        - apache-Mynewt-core
+        - apache-mynewt-core
 
 By default, this newly created project uses a single repo called
-``apache-Mynewt-core``.
+``apache-mynewt-core``.
 
 If you wish to add additional repos, you would add additional lines to
 the ``project.repositories`` variable like this.
@@ -76,7 +76,7 @@ the ``project.repositories`` variable like this.
     :emphasize-lines: 3
 
     project.repositories:
-        - apache-Mynewt-core
+        - apache-mynewt-core
         - another_repo_named_x
 
 Repo Descriptors
@@ -90,20 +90,27 @@ In the same ``myproj`` above you will see the following repo descriptor.
 
 .. code-block:: yaml
 
-    repository.apache-Mynewt-core:
+    repository.apache-mynewt-core:
         type: github
         vers: 1-latest
         user: apache
         repo: mynewt-core
 
 A repo descriptor starts with ``repository.<name>.``. In this example,
-the descriptor specifies the information for the ``apache-Mynewt-core``.
+the descriptor specifies the information for the ``apache-mynewt-core``.
 
 The fields within the descriptor have the following definitions:
 
--  **type** -- The type of code storage the repo uses. The current
-   version of ``newt`` only supports github. Future versions may support
-   generic git or other code storage mechanisms.
+-  **type** -- The type of code storage the repo uses. ``newt``
+   supports the following types:
+
+   -  ``github`` -- a repository hosted on GitHub (or a GitHub Enterprise
+      server specified with the optional ``server`` field). The
+      repository is identified by the ``user`` and ``repo`` fields.
+   -  ``git`` -- a generic git repository identified by the ``url``
+      field.
+   -  ``local`` -- a repository in a local directory identified by the
+      ``path`` field.
 
 -  **vers** -- The version of the repo to use for your project. A source
    code repository contains many versions of the source. This field is
@@ -133,7 +140,7 @@ To add a new repo to your project, you have to complete two steps.
    previous section includes information on the field required in your
    repo descriptor.
 
--  Edit the ``project/yml`` file and add a new line to the
+-  Edit the ``project.yml`` file and add a new line to the
    ``project.repositories`` variable with the name of the repo you are
    adding.
 
@@ -146,8 +153,8 @@ below:
 
     project.repositories:
         - apache-mynewt-core
-        - mynewt_arduino_zero
-        
+        - my_custom_repo
+
     # Use github's distribution mechanism for core ASF libraries.
     # This provides mirroring automatically for us.
     #
@@ -156,13 +163,12 @@ below:
         vers: 1-latest
         user: apache
         repo: mynewt-core
-        
-    # a special repo to hold hardware specific stuff for arduino zero
-    repository.mynewt_arduino_zero:
-        type: github
-        vers: 1-latest
-        user: runtimeco
-        repo: mynewt_arduino_zero
+
+    # an additional repo, e.g. holding packages for custom hardware
+    repository.my_custom_repo:
+        type: git
+        vers: 0-dev
+        url: https://github.com/my_user/my_custom_repo.git
 
 What Version of the Repo to use
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -171,12 +177,13 @@ Mynewt repos are version-ed artifacts. They are stored in source control
 systems like github. The repo descriptor in your ``project.yml`` file
 must specify the version of the repo you will accept into your project.
 
-For now, we are at the beginnings of Mynewt. For testing and evaluation
-please use ``1-latest`` in the ``vers`` field in your repo descriptor.
+For most projects, use ``1-latest`` in the ``vers`` field of the
+``apache-mynewt-core`` repo descriptor. This selects the latest release
+of Mynewt.
 
 ::
 
-        vers:1-latest
+        vers: 1-latest
 
 See :doc:`Create a Repo <create_repo>` for a description of the versioning
 system and all the possible ways to specify a version to use.
@@ -198,28 +205,37 @@ depending on the version specified in your ``project.yml`` file. Special
 care should be taken to ensure that this file exists only in the master
 branch.
 
-Here is the ``repository.yml`` file from the apache-mynewt-core:
+Here is an excerpt of the ``repository.yml`` file from the
+apache-mynewt-core:
 
 .. code-block:: yaml
 
     repo.name: apache-mynewt-core
     repo.versions:
         "0.0.0": "master"
-        "0.0.1": "master"
-        "0.7.9": "mynewt_0_8_0_b2_tag"
-        "0.8.0": "mynewt_0_8_0_tag"
-        "0.9.0": "mynewt_0_9_0_tag"
-        "0.9.9": "mynewt_1_0_0_b1_tag"
-        "0.9.99": "mynewt_1_0_0_b2_tag"
-        "0.9.999": "mynewt_1_0_0_rc1_tag"
-        "1.0.0": "mynewt_1_0_0_tag"
+        ...
+        "1.15.0": "mynewt_1_15_0_tag"
+        "1.16.0": "mynewt_1_16_0_tag"
 
-        "0-latest": "1.0.0"    # 1.0.0
+        "0-latest": "1.16.0"
+        "1-latest": "1.16.0"
         "0-dev": "0.0.0"       # master
+        ...
+        "1.16-latest": "1.16.0"
 
-        "0.8-latest": "0.8.0"
-        "0.9-latest": "0.9.0"
-        "1.0-latest": "1.0.0"  # 1.0.0
+    repo.newt_compatibility:
+        ...
+
+    repo.deps:
+        apache-mynewt-nimble:
+            type: github
+            user: apache
+            repo: mynewt-nimble
+            vers:
+                master: 0-dev
+                ...
+                mynewt_1_16_0_tag: 1.11.0
+        ...
 
 It contains the following:
 
@@ -229,6 +245,26 @@ It contains the following:
    project.
 -  **repo.versions** A description of what versions to give the user
    depending on the settings in their ``project.yml`` file.
+-  **repo.newt_compatibility** (optional) Which versions of ``newt`` are
+   compatible with each version of the repo. ``newt`` warns or fails if
+   it is not compatible with the repo version being used.
+-  **repo.deps** (optional) Other repos this repo depends on. For each
+   branch or tag of this repo the version of the dependency to use is
+   specified. ``newt`` automatically downloads these dependencies; for
+   example ``apache-mynewt-core`` pulls in ``apache-mynewt-nimble`` and
+   ``mcuboot``. Releases up to 1.15.0 also pull in
+   ``apache-mynewt-mcumgr``; since 1.16.0 the mcumgr code is part of
+   apache-mynewt-core (``mgmt/mcumgr``).
+
+In addition to ``repo.deps``, a package can declare an external
+repository with a ``repository.<name>`` entry in its ``pkg.yml`` file.
+apache-mynewt-core uses this to pull in vendor SDKs and third-party
+libraries, for example ``arm-CMSIS_5``, ``nordic-nrfx``, the STM32
+``stm-cmsis_device_*`` and ``stm-stm32*_hal_driver`` repos, ``lwip``,
+``mbedtls`` and ``tinyusb``. These repos are also placed in the ``repos``
+directory by ``newt upgrade``. The optional ``project.repositories.allowed``
+and ``project.repositories.ignored`` lists in ``project.yml`` let you
+control which of these external repos are downloaded.
 
 Repo Version
 ~~~~~~~~~~~~
@@ -268,6 +304,8 @@ the version number and stability value. For example:
    number 1.2
 -  ``1.2-dev`` -- The development version from 1.2
 -  ``1.1.1`` -- a specific version 1.1.1
+-  ``<commit>-commit`` -- a specific git commit hash, tag or branch, e.g.
+   ``mynewt_1_16_0_tag-commit``
 
 You cannot specify a stability string with a fully numbered version,
 e.g.
@@ -316,9 +354,8 @@ How to find out what Repos are available for Mynewt components
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Currently, there is no ``newt`` command to locate/search Mynewt package
-repositories. However, since the ``newt`` tool supports only github,
-searching github by keyword is a satisfactory option until a search tool
-is created.
+repositories. Since most Mynewt repositories are hosted on GitHub,
+searching GitHub by keyword is a satisfactory option.
 
 When searching Github, recall that a Mynewt repository must have a
 ``repository.yml`` file in its root directory. If you don't see that

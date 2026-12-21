@@ -1,4 +1,4 @@
 Mynewt FAQ - NFC
 ================
 
-The NFC stack is work in progress.
+Apache Mynewt does not currently include an NFC stack.

@@ -71,7 +71,7 @@ Create two targets - one for the bootloader and one for the lora app shell appli
     $ newt target set lora_app_shell_telee02 build_profile=optimized
 
 
-The lora app shell application requires a few additional system configuration variables. Create and edit a file called syscfg.yml in dev/mylora/targets/lora\_app\_shell. The file contents should be the following:
+The lora app shell application requires a few additional system configuration variables. Edit the file called syscfg.yml in dev/mylora/targets/lora\_app\_shell\_telee02 (``newt target create`` has already created an empty one). The file contents should be the following:
 
 ::
 
@@ -81,6 +81,14 @@ The lora app shell application requires a few additional system configuration va
         SHELL_CMD_ARGC_MAX: "20"
         LORA_MAC_TIMER_NUM: "4"
         TIMER_4: "1"
+        LORA_NODE_REGION: "9"
+
+``LORA_NODE_REGION`` selects the operating region of the device and must
+be set, otherwise the build fails with ``#error "Unknown region
+specified!"``. The value 9 used here is the North American 915MHz band;
+see the ``LORA_NODE_REGION`` description in
+``@apache-mynewt-core/net/lora/node/syscfg.yml`` for the values for other
+regions.
 
 You can now "display" the targets you created to make sure they are correct:
 
@@ -97,7 +105,7 @@ You can now "display" the targets you created to make sure they are correct:
         app=@apache-mynewt-core/apps/lora_app_shell
         bsp=@apache-mynewt-core/hw/bsp/telee02
         build_profile=optimized
-        syscfg=LORA_MAC_TIMER_NUM=4:SHELL_CMD_ARGC_MAX=20:TIMER_4=1
+        syscfg=LORA_MAC_TIMER_NUM=4:LORA_NODE_REGION=9:SHELL_CMD_ARGC_MAX=20:TIMER_4=1
 
 
 Note: If you've already built and installed a bootloader for your ee02 module then you do not need to create a target for it here, or build and load it as below.
@@ -110,21 +118,21 @@ Build the target executables
     $ newt clean telee02_boot
     $ newt build telee02_boot
     Building target targets/telee02_boot
-    Compiling repos/apache-mynewt-core/boot/bootutil/src/image_rsa.c
-    Compiling repos/apache-mynewt-core/boot/bootutil/src/image_ec.c
-    Compiling repos/apache-mynewt-core/boot/bootutil/src/image_ec256.c    
+    Compiling repos/mcuboot/boot/bootutil/src/image_rsa.c
+    Compiling repos/mcuboot/boot/bootutil/src/image_ecdsa.c
+    Compiling repos/mcuboot/boot/bootutil/src/image_validate.c
 
             . . .
 
     Archiving telee02_boot-sysinit-app.a
     Archiving util_mem.a
-    Linking /Users/wes/dev/wes/bin/targets/telee02_boot/app/boot/mynewt/mynewt.elf
+    Linking /Users/wes/dev/wes/bin/targets/telee02_boot/app/@mcuboot/boot/mynewt/mynewt.elf
     Target successfully built: targets/telee02_boot
 
     $ newt clean lora_app_shell_telee02
     $ newt build lora_app_shell_telee02
     Building target targets/lora_app_shell_telee02
-    Assembling repos/apache-mynewt-core/hw/bsp/telee02/src/arch/cortex_m4/gcc_startup_nrf52_split.s
+    Assembling repos/apache-mynewt-core/boot/startup/src/arch/cortex_m4/cortex_m4_startup.s
     Compiling repos/apache-mynewt-core/encoding/base64/src/hex.c
     Compiling repos/apache-mynewt-core/encoding/base64/src/base64.c
             . . .
@@ -132,8 +140,8 @@ Build the target executables
 
     Archiving util_mem.a
     Archiving util_parse.a
-    Linking /Users/wes/dev/wes/bin/targets/lora_app_shell_telee02/app/apps/lora_app_shell/lora_app_shell.elf
-    Target successfully built: targets/lora_app_shell_telee0
+    Linking /Users/wes/dev/wes/bin/targets/lora_app_shell_telee02/app/@apache-mynewt-core/apps/lora_app_shell/lora_app_shell.elf
+    Target successfully built: targets/lora_app_shell_telee02
 
 
 Note: The newt clean step is not necessary but shown here for good measure.
@@ -146,7 +154,7 @@ You must sign and version your application image to download it using newt to th
 ::
 
     $ newt create-image lora_app_shell_telee02 0.0.0
-    App image succesfully generated: /Users/wes/dev/wes/bin/targets/lora_app_shell_telee02/app/apps/lora_app_shell/lora_app_shell.img
+    App image successfully generated: /Users/wes/dev/wes/bin/targets/lora_app_shell_telee02/app/@apache-mynewt-core/apps/lora_app_shell/lora_app_shell.img
 
 
 Note: Only the application image requires this step; the bootloader does not
@@ -199,7 +207,8 @@ Assuming you attached the serial port and have a terminal up you should set the 
 
     000002 lora_app_shell
 
- ### Shell Commands
+Shell Commands
+~~~~~~~~~~~~~~
 
 There are a number of shell commands that will allow you to join and send both unconfirmed and confirmed data. If you type 'help' in your terminal you will see the various commands displayed. Here is a screen shot of the output of help
 
@@ -316,7 +325,7 @@ NOTE: the current usage for this command shows an optional data rate and retries
 
 Where: port = port number on which to send len = size n bytes of app data type = 0 for unconfirmed, 1 for confirmed
 
-To send a confirmed data transmission of size 5 bytes on port 10 the command would be: las\_app\_tx 10 20 1
+To send a confirmed data transmission of size 5 bytes on port 10 the command would be: las\_app\_tx 10 5 1
 
 Once the end device has sent the frame requested there should be a message which contains some additional information. Here is a screen shot using the above example. Note that there will be some delay between seeing the "Packet sent on port 10" message and the additional information as the additional information is the "confirmation" that the lora stack provides and the confirmation will not be returned until the lora stack is finished transmitting the frame and has received an acknowledgement or has finished waiting for all the receive windows.
 

@@ -151,15 +151,18 @@ The following syscfg settings must be set:
    support. Note that the ``hw/sensor`` package enables the
    ``SENSOR_CLI`` setting by default.
 -  ``SENSOR_OIC=0``: Disables the OIC sensor server support in the
-   sensor framework.
+   sensor framework. This is the default value and is shown here only
+   for clarity.
 -  ``CONSOLE_RTT=1``: Enables console communication via the SEGGER RTT.
    The nRF52 Thingy does not have a UART so we use the RTT for the
    console.
 -  ``CONSOLE_UART=0``: Disables the console communication via a UART.
 
 **Note:** The lis2dh12 sensor device driver package,
-``/hw/driver/sensors/lis2dh12``, currently does not support a shell
-command to view information on the device.
+``hw/drivers/sensors/lis2dh12``, provides a ``lis2dh12`` shell command
+to view information on the device when the ``LIS2DH12_CLI`` syscfg
+setting is enabled and ``LIS2DH12_SHELL_DEV_NAME`` is set to the device
+name (for example ``lis2dh12_0``). This tutorial does not use it.
 
 1. Run the following newt commands to create the target and set the
 application and BSP.
@@ -169,8 +172,8 @@ application and BSP.
 
     $ newt target create thingy_my_sensor
     Target targets/thingy_my_sensor successfully created
-    $ newt target set thingy_my_sensor bsp=@apache-mynewt-core/hw/bsp/nrf52-thingy
-    Target targets/thingy_my_sensor successfully set target.bsp to @apache-mynewt-core/hw/bsp/nrf52-thingy
+    $ newt target set thingy_my_sensor bsp=@apache-mynewt-core/hw/bsp/nordic_pca20020
+    Target targets/thingy_my_sensor successfully set target.bsp to @apache-mynewt-core/hw/bsp/nordic_pca20020
     $ newt target set thingy_my_sensor app=apps/my_sensor_app
     Target targets/thingy_my_sensor successfully set target.app to apps/my_sensor_app
     $ newt target set thingy_my_sensor build_profile=debug
@@ -199,8 +202,8 @@ target ``thingy_boot``.
 
     $ newt target create thingy_boot
     Target targets/thingy_boot successfully created
-    $ newt target set thingy_boot bsp=@apache-mynewt-core/hw/bsp/nrf52-thingy
-    Target targets/thingy_boot successfully set target.bsp to @apache-mynewt-core/hw/bsp/nrf52-thingy
+    $ newt target set thingy_boot bsp=@apache-mynewt-core/hw/bsp/nordic_pca20020
+    Target targets/thingy_boot successfully set target.bsp to @apache-mynewt-core/hw/bsp/nordic_pca20020
     $ newt target set thingy_boot app=@mcuboot/boot/mynewt
     Target targets/thingy_boot successfully set target.app to @mcuboot/boot/mynewt
     $ newt target set thingy_boot build_profile=optimized
@@ -280,7 +283,7 @@ application:
     Linking ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.elf
     App image succesfully generated: ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.img
     Loading app image into slot 1
-    [~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52-thingy/nrf52-thingy_debug.sh ~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52-thingy ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app]
+    [~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca20020/nordic_pca20020_debug.sh ~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca20020 ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app]
     Debugging ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.elf
     GNU gdb (GNU Tools for ARM Embedded Processors) 7.8.0.20150604-cvs
     Copyright (C) 2014 Free Software Foundation, Inc.
@@ -495,12 +498,7 @@ sensor.
 
 **Note:** You set the poll rate for a sensor programmatically and must
 set the poll rate to a non zero value in order for the sensor manager to
-poll the sensor. You may set a different poll rate for each sensor. The
-sensor framework also defines a ``SENSOR_MGR_WAKEUP_RATE`` syscfg
-setting that specifies the default rate that the sensor manager polls.
-The sensor manager uses the poll rate for a sesnor if a sensor is
-configured to poll more frequently than the ``SENSOR_MGR_WAKEUP_RATE``
-setting value.
+poll the sensor. You may set a different poll rate for each sensor.
 
 .. code-block:: c
    :emphasize-lines: 1, 2, 8, 15, 16
@@ -578,7 +576,7 @@ new image, load the image, and start a GDB process:
     Linking ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.elf
     App image succesfully generated: ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.img
     Loading app image into slot 1
-    [~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52-thingy/nrf52-thingy_debug.sh ~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52-thingy ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app]
+    [~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca20020/nordic_pca20020_debug.sh ~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca20020 ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app]
     Debugging ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.elf
     GNU gdb (GNU Tools for ARM Embedded Processors) 7.8.0.20150604-cvs
 
@@ -727,7 +725,7 @@ image, and start a GDB process:
     Linking ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.elf
     App image succesfully generated: ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.img
     Loading app image into slot 1
-    [~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52-thingy/nrf52-thingy_debug.sh ~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52-thingy ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app]
+    [~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca20020/nordic_pca20020_debug.sh ~/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca20020 ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app]
     Debugging ~/dev/myproj/bin/targets/thingy_my_sensor/app/apps/my_sensor_app/my_sensor_app.elf
     GNU gdb (GNU Tools for ARM Embedded Processors) 7.8.0.20150604-cvs
 

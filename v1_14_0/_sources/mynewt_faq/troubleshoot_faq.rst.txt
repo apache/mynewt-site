@@ -103,4 +103,4 @@ Bug With Older Versions of ``gcc``
   repos/apache-mynewt-core/sys/log/modlog/src/modlog.c:61:23: error: (near initialization for '(anonymous).next') [-Werror=missing-braces]
   cc1: all warnings being treated as errors
 
-**A**: That is a bug in older versions of ``gcc`` (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=53119).  The recommended ``gcc`` version is 7.x.
+**A**: That is a bug in older versions of ``gcc`` (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=53119).  Use a recent ``gcc`` version, e.g. a current Arm GNU Toolchain release (Mynewt CI uses Arm GNU Toolchain 15.2.Rel1).
