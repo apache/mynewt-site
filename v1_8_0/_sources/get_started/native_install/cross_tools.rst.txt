@@ -16,63 +16,62 @@ you how to install the following tools on Mac OS, Linux and Windows:
 Installing the ARM Cross Toolchain
 ----------------------------------
 
-ARM maintains a pre-built GNU toolchain with gcc and gdb targeted at
-Embedded ARM Processors, namely Cortex-R/Cortex-M processor families.
-Mynewt OS has been tested with version 4.9 of the toolchain and we
-recommend you install this version to get started. Mynewt OS will
-eventually work with multiple versions available, including the latest
-releases.
+Arm maintains a pre-built GNU toolchain (Arm GNU Toolchain) with gcc and
+gdb targeted at embedded Arm processors, including the Cortex-M processor
+families. Mynewt OS is built and tested in continuous integration with
+Arm GNU Toolchain version 15.2.Rel1. We recommend that you install a
+recent release of the Arm GNU Toolchain for the ``arm-none-eabi`` target.
+
+Pre-built packages for Mac OS, Linux and Windows are available from the
+`Arm GNU Toolchain downloads page
+<https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads>`__.
 
 Installing the ARM Toolchain For Mac OS X
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Add the **PX4/homebrew-px4** homebrew tap and install version 4.9 of the
-toolchain. After installing, check that the symbolic link that homebrew
-created points to the correct version of the debugger.
+Download the macOS package (``arm-none-eabi`` target) for your host
+architecture from the Arm GNU Toolchain downloads page and install it.
+Add the ``bin`` directory of the installed toolchain to your **PATH** and
+check that the toolchain is found:
 
 .. code-block:: console
 
-    $ brew tap PX4/homebrew-px4
-    $ brew update
-    $ brew install gcc-arm-none-eabi-49
     $ arm-none-eabi-gcc --version
-    arm-none-eabi-gcc (GNU Tools for ARM Embedded Processors) 4.9.3 20150529 (release) [ARM/embedded-4_9-branch revision 224288]
-    Copyright (C) 2014 Free Software Foundation, Inc.
-    This is free software; see the source for copying conditions.  There is NO
-    warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-    $ ls -al /usr/local/bin/arm-none-eabi-gdb
-    lrwxr-xr-x  1 aditihilbert  admin  69 Sep 22 17:16 /usr/local/bin/arm-none-eabi-gdb -> /usr/local/Cellar/gcc-arm-none-eabi-49/20150609/bin/arm-none-eabi-gdb
-
-**Note:** If no version is specified, brew will install the latest
-version available.
+    $ arm-none-eabi-gdb --version
 
 Installing the ARM Toolchain For Linux
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-On a Debian-based Linux distribution, gcc 4.9.3 for ARM can be installed
-with apt-get as documented below. The steps are explained in depth at
-https://launchpad.net/~team-gcc-arm-embedded/+archive/ubuntu/ppa.
+Download the Linux tarball (``arm-none-eabi`` target) for your host
+architecture from the Arm GNU Toolchain downloads page, extract it, for
+example into **/opt**, and add its ``bin`` directory to your **PATH**.
+
+Alternatively, most Linux distributions provide a packaged toolchain. For
+example, on a Debian-based distribution:
 
 .. code-block:: console
 
-    $ sudo apt-get remove binutils-arm-none-eabi gcc-arm-none-eabi
-    $ sudo add-apt-repository ppa:team-gcc-arm-embedded/ppa
-    $ sudo apt-get update
-    $ sudo apt-get install gcc-arm-none-eabi
-    $ sudo apt-get install gdb-arm-none-eabi
+    $ sudo apt-get install gcc-arm-none-eabi gdb-multiarch
+
+**Note:** The Mynewt debug scripts use ``arm-none-eabi-gdb`` if it is
+available and fall back to ``gdb-multiarch`` otherwise.
+
+Check that the toolchain is found:
+
+.. code-block:: console
+
+    $ arm-none-eabi-gcc --version
 
 Installing the ARM Toolchain for Windows
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#.  Download and run the `installer <https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-win32.exec>`__
-    to install arm-none-eabi-gcc and arm-none-eabi-gdb. Select the default
-    destination folder: **C:\\Program Files (x86)\\GNU Arm Embedded Toolchain\\10 2020-q4-major**.
+#.  Download the Windows installer (``arm-none-eabi`` target) from the
+    Arm GNU Toolchain downloads page and run it to install
+    arm-none-eabi-gcc and arm-none-eabi-gdb.
 
     **Notes:**
 
     - Check the ``Add path to environment variable`` option before you click the ``Finish`` button for the installation.
-    - You may select a different folder but the installation
-      instructions use the default values.
 
 #.  Check that you are using the installed versions
     arm-none-eabi-gcc and arm-none-eabi-gdb. Open a MinGW terminal and run
@@ -84,9 +83,7 @@ Installing the ARM Toolchain for Windows
     .. code-block:: console
 
         $ which arm-none-eabi-gcc
-        /c/Program Files (x86)/GNU Arm Embedded Toolchain/10 2020-q4-major/bin/arm-none-eabi-gcc
         $ which arm-none-eabi-gdb
-        /c/Program Files (x86)/GNU Arm Embedded Toolchain/10 2020-q4-major/bin/arm-none-eabi-gdb
 
 Installing the Debuggers
 ------------------------
@@ -103,93 +100,82 @@ with the JTAG debug connector on a variety of boards. A JTAG connection
 lets you debug and test embedded target devices. For more on OpenOCD go
 to http://openocd.org.
 
-OpenOCD version 0.10.0 with nrf52 support is required. A binary for this
-version is available to download for Mac OS, Linux, and Windows.
+OpenOCD version 0.12.0 or newer is recommended. It is available from the
+package manager of most operating systems and as prebuilt binaries from
+the `xPack OpenOCD <https://xpack-dev-tools.github.io/openocd-xpack/>`__
+project for Mac OS, Linux and Windows.
+
+**Note:** Depending on the board, Mynewt can also load images with other
+tools such as SEGGER J-Link, pyOCD, nrfjprog/nrfutil or
+STM32CubeProgrammer. See the ``MYNEWT_DOWNLOADER`` setting of your BSP
+and the scripts in ``repos/apache-mynewt-core/hw/scripts``.
 
 Installing OpenOCD on Mac OS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#.  Install latest OpenOCD from Homebrew:
+#.  Install OpenOCD from Homebrew:
 
-.. code-block:: console
+    .. code-block:: console
 
         $ brew update
-        $ brew install open-ocd --HEAD
+        $ brew install open-ocd
 
 #.  Check the OpenOCD version you are using:
 
     .. code-block:: console
 
         $ which openocd
-        /usr/local/bin/openocd
+        /opt/homebrew/bin/openocd
 
         $ openocd -v
-        Open On-Chip Debugger 0.10.0
+        Open On-Chip Debugger 0.12.0
         Licensed under GNU GPL v2
         For bug reports, read
-        http://openocd.org/doc/doxygen/bugs.html
+                http://openocd.org/doc/doxygen/bugs.html
 
-    You should see version: **0.10.0+dev-<latest#>**.
+    You should see version **0.12.0** or newer.
 
 Installing OpenOCD on Linux
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#.  Download the `binary tarball for
-    Linux <https://github.com/runtimeco/openocd-binaries/raw/master/openocd-bin-0.10.0-Linux.tgz>`__
-
-#.  Change to the root directory:
+#.  Install OpenOCD with your distribution's package manager, e.g. on
+    Debian and Ubuntu:
 
     .. code-block:: console
 
-        $ cd /
+        $ sudo apt-get install openocd
 
-#.  Untar the tarball and install into **/usr/local/bin**. You
-    will need to replace **~/Downloads** with the directory that the
-    tarball is downloaded to.
-
-    **Note:** You must specify the -p option for the tar command.
-
-    .. code-block:: console
-
-        $ sudo tar -xpf ~/Downloads/openocd-bin-0.10.0-Linux.tgz
+    If your distribution ships an older version, download a prebuilt
+    binary from `xPack OpenOCD <https://xpack-dev-tools.github.io/openocd-xpack/>`__
+    and add its **bin** directory to your **PATH**.
 
 #.  Check the OpenOCD version you are using:
 
     .. code-block:: console
 
         $ which openocd
-        /usr/local/bin/openocd
+        /usr/bin/openocd
         $ openocd -v
-        Open On-Chip Debugger 0.10.0
+        Open On-Chip Debugger 0.12.0
         Licensed under GNU GPL v2
         For bug reports, read
-        http://openocd.org/doc/doxygen/bugs.html
+                http://openocd.org/doc/doxygen/bugs.html
 
-    You should see version: **0.10.0**.
+    You should see version **0.12.0** or newer.
 
-    If you see any of these error messages:
-
-    -  openocd: error while loading shared libraries: libhidapi-hidraw.so.0:
-       cannot open shared object file: No such file or directory
-
-    -  openocd: error while loading shared libraries: libusb-1.0.so.0:
-       cannot open shared object file: No such file or directory
-
-    run the following command to install the libraries:
-
-    .. code-block:: console
-
-        $ sudo apt-get install libhidapi-dev:i386
+    To access debug probes as a regular user you may need to install the
+    udev rules shipped with OpenOCD (``60-openocd.rules``) into
+    ``/etc/udev/rules.d``.
 
 Installing OpenOCD on Windows
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#.  Download the `binary zip file for
-    Windows <https://github.com/runtimeco/openocd-binaries/raw/master/openocd-0.10.0.zip>`__.
+#.  Download the Windows zip file from
+    `xPack OpenOCD <https://xpack-dev-tools.github.io/openocd-xpack/>`__.
 
-#.  Extract into the **C:\\openocd-0.10.0** folder.
+#.  Extract it into the **C:\\openocd** folder.
 
-#.  Add the path: **C:\\openocd-0.10.0\\bin** to your Windows User
+#.  Add the path: **C:\\openocd\\bin** to your Windows User
     **Path** environment variable. Note: You must add **bin** to the path.
 
 #.  Check the OpenOCD version you are using. Open a new MinGW
@@ -201,14 +187,14 @@ Installing OpenOCD on Windows
     .. code-block:: console
 
         $ which openocd
-        /c/openocd-0.10.0/bin/openocd
+        /c/openocd/bin/openocd
         $ openocd -v
-        Open On-Chip Debugger 0.10.0
+        Open On-Chip Debugger 0.12.0
         Licensed under GNU GPL v2
         For bug reports, read
                 http://openocd.org/doc/doxygen/bugs.html
 
-    You should see version: **0.10.0**.
+    You should see version **0.12.0** or newer.
 
 Installing SEGGER J-Link
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

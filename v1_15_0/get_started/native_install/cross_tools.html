@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -173,6 +175,9 @@
   <option value="/master" >
     Version: master
   </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
+  </option>
   <option value="/v1_15_0" selected="selected" >
     Version: 1.15.0
   </option>
@@ -270,6 +275,14 @@
             <div class="col-xs-12 col-sm-9">
 
               
+                <div class="alert alert-warning">
+                  <p>
+                    Version 1.15.0 is not the most recent version of the
+                    Apache Mynewt documentation. Click <a href="/latest">here</a> to
+                    read the latest version.
+                  </p>
+                </div>
+              
 
               
               <div class="">
@@ -309,56 +322,50 @@ target boards.</p></li>
 </ul>
 <section id="installing-the-arm-cross-toolchain">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Installing the ARM Cross Toolchain</a><a class="headerlink" href="#installing-the-arm-cross-toolchain" title="Link to this heading">¶</a></h2>
-<p>ARM maintains a pre-built GNU toolchain with gcc and gdb targeted at
-Embedded ARM Processors, namely Cortex-R/Cortex-M processor families.
-Mynewt OS has been tested with version 4.9 of the toolchain and we
-recommend you install this version to get started. Mynewt OS will
-eventually work with multiple versions available, including the latest
-releases.</p>
+<p>Arm maintains a pre-built GNU toolchain (Arm GNU Toolchain) with gcc and
+gdb targeted at embedded Arm processors, including the Cortex-M processor
+families. Mynewt OS is built and tested in continuous integration with
+Arm GNU Toolchain version 15.2.Rel1. We recommend that you install a
+recent release of the Arm GNU Toolchain for the <code class="docutils literal notranslate"><span class="pre">arm-none-eabi</span></code> target.</p>
+<p>Pre-built packages for Mac OS, Linux and Windows are available from the
+<a class="reference external" href="https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads">Arm GNU Toolchain downloads page</a>.</p>
 <section id="installing-the-arm-toolchain-for-mac-os-x">
 <h3><a class="toc-backref" href="#id2" role="doc-backlink">Installing the ARM Toolchain For Mac OS X</a><a class="headerlink" href="#installing-the-arm-toolchain-for-mac-os-x" title="Link to this heading">¶</a></h3>
-<p>Add the <strong>PX4/homebrew-px4</strong> homebrew tap and install version 4.9 of the
-toolchain. After installing, check that the symbolic link that homebrew
-created points to the correct version of the debugger.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>brew<span class="w"> </span>tap<span class="w"> </span>PX4/homebrew-px4
-<span class="gp">$ </span>brew<span class="w"> </span>update
-<span class="gp">$ </span>brew<span class="w"> </span>install<span class="w"> </span>gcc-arm-none-eabi-49
-<span class="gp">$ </span>arm-none-eabi-gcc<span class="w"> </span>--version
-<span class="go">arm-none-eabi-gcc (GNU Tools for ARM Embedded Processors) 4.9.3 20150529 (release) [ARM/embedded-4_9-branch revision 224288]</span>
-<span class="go">Copyright (C) 2014 Free Software Foundation, Inc.</span>
-<span class="go">This is free software; see the source for copying conditions.  There is NO</span>
-<span class="go">warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</span>
-<span class="gp">$ </span>ls<span class="w"> </span>-al<span class="w"> </span>/usr/local/bin/arm-none-eabi-gdb
-<span class="go">lrwxr-xr-x  1 aditihilbert  admin  69 Sep 22 17:16 /usr/local/bin/arm-none-eabi-gdb -&gt; /usr/local/Cellar/gcc-arm-none-eabi-49/20150609/bin/arm-none-eabi-gdb</span>
+<p>Download the macOS package (<code class="docutils literal notranslate"><span class="pre">arm-none-eabi</span></code> target) for your host
+architecture from the Arm GNU Toolchain downloads page and install it.
+Add the <code class="docutils literal notranslate"><span class="pre">bin</span></code> directory of the installed toolchain to your <strong>PATH</strong> and
+check that the toolchain is found:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>arm-none-eabi-gcc<span class="w"> </span>--version
+<span class="gp">$ </span>arm-none-eabi-gdb<span class="w"> </span>--version
 </pre></div>
 </div>
-<p><strong>Note:</strong> If no version is specified, brew will install the latest
-version available.</p>
 </section>
 <section id="installing-the-arm-toolchain-for-linux">
 <h3><a class="toc-backref" href="#id3" role="doc-backlink">Installing the ARM Toolchain For Linux</a><a class="headerlink" href="#installing-the-arm-toolchain-for-linux" title="Link to this heading">¶</a></h3>
-<p>On a Debian-based Linux distribution, gcc 4.9.3 for ARM can be installed
-with apt-get as documented below. The steps are explained in depth at
-<a class="reference external" href="https://launchpad.net/~team-gcc-arm-embedded/+archive/ubuntu/ppa">https://launchpad.net/~team-gcc-arm-embedded/+archive/ubuntu/ppa</a>.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>remove<span class="w"> </span>binutils-arm-none-eabi<span class="w"> </span>gcc-arm-none-eabi
-<span class="gp">$ </span>sudo<span class="w"> </span>add-apt-repository<span class="w"> </span>ppa:team-gcc-arm-embedded/ppa
-<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
-<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>gcc-arm-none-eabi
-<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>gdb-arm-none-eabi
+<p>Download the Linux tarball (<code class="docutils literal notranslate"><span class="pre">arm-none-eabi</span></code> target) for your host
+architecture from the Arm GNU Toolchain downloads page, extract it, for
+example into <strong>/opt</strong>, and add its <code class="docutils literal notranslate"><span class="pre">bin</span></code> directory to your <strong>PATH</strong>.</p>
+<p>Alternatively, most Linux distributions provide a packaged toolchain. For
+example, on a Debian-based distribution:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>gcc-arm-none-eabi<span class="w"> </span>gdb-multiarch
+</pre></div>
+</div>
+<p><strong>Note:</strong> The Mynewt debug scripts use <code class="docutils literal notranslate"><span class="pre">arm-none-eabi-gdb</span></code> if it is
+available and fall back to <code class="docutils literal notranslate"><span class="pre">gdb-multiarch</span></code> otherwise.</p>
+<p>Check that the toolchain is found:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>arm-none-eabi-gcc<span class="w"> </span>--version
 </pre></div>
 </div>
 </section>
 <section id="installing-the-arm-toolchain-for-windows">
 <h3><a class="toc-backref" href="#id4" role="doc-backlink">Installing the ARM Toolchain for Windows</a><a class="headerlink" href="#installing-the-arm-toolchain-for-windows" title="Link to this heading">¶</a></h3>
 <ol class="arabic">
-<li><p>Download and run the <a class="reference external" href="https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-win32.exec">installer</a>
-to install arm-none-eabi-gcc and arm-none-eabi-gdb. Select the default
-destination folder: <strong>C:\Program Files (x86)\GNU Arm Embedded Toolchain\10 2020-q4-major</strong>.</p>
+<li><p>Download the Windows installer (<code class="docutils literal notranslate"><span class="pre">arm-none-eabi</span></code> target) from the
+Arm GNU Toolchain downloads page and run it to install
+arm-none-eabi-gcc and arm-none-eabi-gdb.</p>
 <p><strong>Notes:</strong></p>
 <ul class="simple">
 <li><p>Check the <code class="docutils literal notranslate"><span class="pre">Add</span> <span class="pre">path</span> <span class="pre">to</span> <span class="pre">environment</span> <span class="pre">variable</span></code> option before you click the <code class="docutils literal notranslate"><span class="pre">Finish</span></code> button for the installation.</p></li>
-<li><p>You may select a different folder but the installation
-instructions use the default values.</p></li>
 </ul>
 </li>
 <li><p>Check that you are using the installed versions
@@ -367,9 +374,7 @@ the <code class="docutils literal notranslate"><span class="pre">which</span></c
 <p><strong>Note:</strong> You must start a new MinGW terminal to inherit the new
 <strong>Path</strong> values.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>which<span class="w"> </span>arm-none-eabi-gcc
-<span class="go">/c/Program Files (x86)/GNU Arm Embedded Toolchain/10 2020-q4-major/bin/arm-none-eabi-gcc</span>
 <span class="gp">$ </span>which<span class="w"> </span>arm-none-eabi-gdb
-<span class="go">/c/Program Files (x86)/GNU Arm Embedded Toolchain/10 2020-q4-major/bin/arm-none-eabi-gdb</span>
 </pre></div>
 </div>
 </li>
@@ -387,99 +392,90 @@ Debugger) is open-source software that allows your computer to interface
 with the JTAG debug connector on a variety of boards. A JTAG connection
 lets you debug and test embedded target devices. For more on OpenOCD go
 to <a class="reference external" href="http://openocd.org">http://openocd.org</a>.</p>
-<p>OpenOCD version 0.10.0 with nrf52 support is required. A binary for this
-version is available to download for Mac OS, Linux, and Windows.</p>
+<p>OpenOCD version 0.12.0 or newer is recommended. It is available from the
+package manager of most operating systems and as prebuilt binaries from
+the <a class="reference external" href="https://xpack-dev-tools.github.io/openocd-xpack/">xPack OpenOCD</a>
+project for Mac OS, Linux and Windows.</p>
+<p><strong>Note:</strong> Depending on the board, Mynewt can also load images with other
+tools such as SEGGER J-Link, pyOCD, nrfjprog/nrfutil or
+STM32CubeProgrammer. See the <code class="docutils literal notranslate"><span class="pre">MYNEWT_DOWNLOADER</span></code> setting of your BSP
+and the scripts in <code class="docutils literal notranslate"><span class="pre">repos/apache-mynewt-core/hw/scripts</span></code>.</p>
 </section>
 <section id="installing-openocd-on-mac-os">
 <h3><a class="toc-backref" href="#id7" role="doc-backlink">Installing OpenOCD on Mac OS</a><a class="headerlink" href="#installing-openocd-on-mac-os" title="Link to this heading">¶</a></h3>
-<ol class="arabic simple">
-<li><p>Install latest OpenOCD from Homebrew:</p></li>
-</ol>
+<ol class="arabic">
+<li><p>Install OpenOCD from Homebrew:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>brew<span class="w"> </span>update
-<span class="gp">$ </span>brew<span class="w"> </span>install<span class="w"> </span>open-ocd<span class="w"> </span>--HEAD
+<span class="gp">$ </span>brew<span class="w"> </span>install<span class="w"> </span>open-ocd
 </pre></div>
 </div>
-<ol class="arabic">
+</li>
 <li><p>Check the OpenOCD version you are using:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>which<span class="w"> </span>openocd
-<span class="go">/usr/local/bin/openocd</span>
+<span class="go">/opt/homebrew/bin/openocd</span>
 
 <span class="gp">$ </span>openocd<span class="w"> </span>-v
-<span class="go">Open On-Chip Debugger 0.10.0</span>
+<span class="go">Open On-Chip Debugger 0.12.0</span>
 <span class="go">Licensed under GNU GPL v2</span>
 <span class="go">For bug reports, read</span>
-<span class="go">http://openocd.org/doc/doxygen/bugs.html</span>
+<span class="go">        http://openocd.org/doc/doxygen/bugs.html</span>
 </pre></div>
 </div>
-<p>You should see version: <strong>0.10.0+dev-&lt;latest#&gt;</strong>.</p>
+<p>You should see version <strong>0.12.0</strong> or newer.</p>
 </li>
 </ol>
 </section>
 <section id="installing-openocd-on-linux">
 <h3><a class="toc-backref" href="#id8" role="doc-backlink">Installing OpenOCD on Linux</a><a class="headerlink" href="#installing-openocd-on-linux" title="Link to this heading">¶</a></h3>
 <ol class="arabic">
-<li><p>Download the <a class="reference external" href="https://github.com/runtimeco/openocd-binaries/raw/master/openocd-bin-0.10.0-Linux.tgz">binary tarball for
-Linux</a></p></li>
-<li><p>Change to the root directory:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/
+<li><p>Install OpenOCD with your distribution’s package manager, e.g. on
+Debian and Ubuntu:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>openocd
 </pre></div>
 </div>
-</li>
-<li><p>Untar the tarball and install into <strong>/usr/local/bin</strong>. You
-will need to replace <strong>~/Downloads</strong> with the directory that the
-tarball is downloaded to.</p>
-<p><strong>Note:</strong> You must specify the -p option for the tar command.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>tar<span class="w"> </span>-xpf<span class="w"> </span>~/Downloads/openocd-bin-0.10.0-Linux.tgz
-</pre></div>
-</div>
+<p>If your distribution ships an older version, download a prebuilt
+binary from <a class="reference external" href="https://xpack-dev-tools.github.io/openocd-xpack/">xPack OpenOCD</a>
+and add its <strong>bin</strong> directory to your <strong>PATH</strong>.</p>
 </li>
 <li><p>Check the OpenOCD version you are using:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>which<span class="w"> </span>openocd
-<span class="go">/usr/local/bin/openocd</span>
+<span class="go">/usr/bin/openocd</span>
 <span class="gp">$ </span>openocd<span class="w"> </span>-v
-<span class="go">Open On-Chip Debugger 0.10.0</span>
+<span class="go">Open On-Chip Debugger 0.12.0</span>
 <span class="go">Licensed under GNU GPL v2</span>
 <span class="go">For bug reports, read</span>
-<span class="go">http://openocd.org/doc/doxygen/bugs.html</span>
+<span class="go">        http://openocd.org/doc/doxygen/bugs.html</span>
 </pre></div>
 </div>
-<p>You should see version: <strong>0.10.0</strong>.</p>
-<p>If you see any of these error messages:</p>
-<ul class="simple">
-<li><p>openocd: error while loading shared libraries: libhidapi-hidraw.so.0:
-cannot open shared object file: No such file or directory</p></li>
-<li><p>openocd: error while loading shared libraries: libusb-1.0.so.0:
-cannot open shared object file: No such file or directory</p></li>
-</ul>
-<p>run the following command to install the libraries:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>libhidapi-dev:i386
-</pre></div>
-</div>
+<p>You should see version <strong>0.12.0</strong> or newer.</p>
+<p>To access debug probes as a regular user you may need to install the
+udev rules shipped with OpenOCD (<code class="docutils literal notranslate"><span class="pre">60-openocd.rules</span></code>) into
+<code class="docutils literal notranslate"><span class="pre">/etc/udev/rules.d</span></code>.</p>
 </li>
 </ol>
 </section>
 <section id="installing-openocd-on-windows">
 <h3><a class="toc-backref" href="#id9" role="doc-backlink">Installing OpenOCD on Windows</a><a class="headerlink" href="#installing-openocd-on-windows" title="Link to this heading">¶</a></h3>
 <ol class="arabic">
-<li><p>Download the <a class="reference external" href="https://github.com/runtimeco/openocd-binaries/raw/master/openocd-0.10.0.zip">binary zip file for
-Windows</a>.</p></li>
-<li><p>Extract into the <strong>C:\openocd-0.10.0</strong> folder.</p></li>
-<li><p>Add the path: <strong>C:\openocd-0.10.0\bin</strong> to your Windows User
+<li><p>Download the Windows zip file from
+<a class="reference external" href="https://xpack-dev-tools.github.io/openocd-xpack/">xPack OpenOCD</a>.</p></li>
+<li><p>Extract it into the <strong>C:\openocd</strong> folder.</p></li>
+<li><p>Add the path: <strong>C:\openocd\bin</strong> to your Windows User
 <strong>Path</strong> environment variable. Note: You must add <strong>bin</strong> to the path.</p></li>
 <li><p>Check the OpenOCD version you are using. Open a new MinGW
 terminal and run the following commands:</p>
 <p><strong>Note:</strong> You must start a new MinGW terminal to inherit the new
 <strong>Path</strong> values.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>which<span class="w"> </span>openocd
-<span class="go">/c/openocd-0.10.0/bin/openocd</span>
+<span class="go">/c/openocd/bin/openocd</span>
 <span class="gp">$ </span>openocd<span class="w"> </span>-v
-<span class="go">Open On-Chip Debugger 0.10.0</span>
+<span class="go">Open On-Chip Debugger 0.12.0</span>
 <span class="go">Licensed under GNU GPL v2</span>
 <span class="go">For bug reports, read</span>
 <span class="go">        http://openocd.org/doc/doxygen/bugs.html</span>
 </pre></div>
 </div>
-<p>You should see version: <strong>0.10.0</strong>.</p>
+<p>You should see version <strong>0.12.0</strong> or newer.</p>
 </li>
 </ol>
 </section>

@@ -19,7 +19,7 @@ interrupt context is that other interrupts and high priority tasks are
 not blocked waiting for the interrupt handler to complete processing. A
 task can also access other OS facilities and sleep.
 
-This tutorial assumes that you have read about :doc:`Event Queues <../../../os/core_os/event_queue/event_queue>`, the :doc:`Hardware Abstraction Layer <../../../os/modules/hal/hal>`, and :doc:`OS Callouts <../../../os/core_os/callout/callout>` in the OS User’s Guide.
+This tutorial assumes that you have read about :doc:`Event Queues <../../os/core_os/event_queue/event_queue>`, the :doc:`Hardware Abstraction Layer <../../os/modules/hal/hal>`, and :doc:`OS Callouts <../../os/core_os/callout/callout>` in the OS User's Guide.
 
 This tutorial shows you how to create an application that uses events
 for:
@@ -77,7 +77,9 @@ Follow the instructions in the :doc:`nRF52 tutorial for Blinky <../blinky/nRF52>
 Create the Application 
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Create the ``pkg.yml`` file for the application:
+Create the ``apps/eventq_example`` directory in your project and add the
+``pkg.yml`` file for the application (the ``main.c`` file goes in
+``apps/eventq_example/src``):
 
 .. code-block:: console
 
@@ -85,9 +87,10 @@ Create the ``pkg.yml`` file for the application:
    pkg.type: app
 
    pkg.deps:
-       - kernel/os
-       - hw/hal
-       - sys/console/stub
+       - "@apache-mynewt-core/kernel/os"
+       - "@apache-mynewt-core/hw/hal"
+       - "@apache-mynewt-core/sys/console/stub"
+       - "@apache-mynewt-core/sys/log/stub"
 
 Application Task Generated Events
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -286,7 +289,7 @@ Declare and initialize the ``gpio_ev`` event with the
 
 .. code-block:: c
 
-   static struct os_event gpio_ev {
+   static struct os_event gpio_ev = {
        .ev_cb = my_interrupt_ev_cb,
    };
 
@@ -363,8 +366,11 @@ the LEDs:
 Putting It All Together
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Here is the complete ``main.c`` source for your application. Build the
-application and load it on your board. The task LED (LED1) blinks at an
+Here is the complete ``main.c`` source for your application. Create a
+target for it (for example ``newt target create nrf52_eventq`` and
+``newt target set nrf52_eventq app=apps/eventq_example
+bsp=@apache-mynewt-core/hw/bsp/nordic_pca10040 build_profile=debug``),
+build the application and load it on your board. The task LED (LED1) blinks at an
 interval of 250ms, the callout LED (LED2) blinks at an interval of
 500ms, and the GPIO LED (LED3) toggles on or off each time you press
 Button 1.

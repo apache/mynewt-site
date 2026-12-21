@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -173,6 +175,9 @@
   <option value="/master" selected="selected" >
     Version: master
   </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
+  </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
   </option>
@@ -244,6 +249,7 @@
 <li class="toctree-l3"><a class="reference internal" href="rbnano2.html">Blinky on RedBear Nano 2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="blinky_stm32f4disc.html">Blinky on STM32F4-Discovery</a></li>
 <li class="toctree-l3"><a class="reference internal" href="blinky_STM32F303.html">Blinky on STM32F303-Discovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="blinky_pin-wheel-mods.html">Pin Wheel Mods on STM32F303-Discovery</a></li>
 <li class="toctree-l3"><a class="reference internal" href="blinky_console.html">Add Console and Shell to Blinky</a></li>
 </ul>
 </li>
@@ -325,6 +331,11 @@ market. The boards tested with this tutorial are listed under
 </li>
 <li><p>Install the <a class="reference external" href="https://www.segger.com/jlink-software.html">Segger JLINK Software and documentation
 pack</a>.</p></li>
+<li><p>Install the Nordic nRF Command Line Tools (<code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code>). The
+<code class="docutils literal notranslate"><span class="pre">nordic_pca10040</span></code> BSP loads images with <code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code> by default
+(<code class="docutils literal notranslate"><span class="pre">MYNEWT_DOWNLOADER:</span> <span class="pre">nrfjprog</span></code>). If you prefer to load images with
+J-Link only, add <code class="docutils literal notranslate"><span class="pre">syscfg=MYNEWT_DOWNLOADER=jlink</span></code> to your targets,
+e.g. <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">target</span> <span class="pre">amend</span> <span class="pre">nrf52_blinky</span> <span class="pre">syscfg=MYNEWT_DOWNLOADER=jlink</span></code>.</p></li>
 </ul>
 <p>This tutorial uses the Nordic nRF52-DK board.</p>
 </section>
@@ -342,14 +353,9 @@ already have a project created.</p>
 <span class="go">Project myproj successfully created.</span>
 <span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>myproj
 <span class="gp">$ </span>newt<span class="w"> </span>upgrade
-<span class="go">Downloading repository mynewt-core (commit: master) ...</span>
-<span class="go">Downloading repository mynewt-nimble (commit: master) ...</span>
-<span class="go">Downloading repository mcuboot (commit: master) ...</span>
-<span class="go">Downloading repository mynewt-mcumgr (commit: master) ...</span>
-<span class="go">Making the following changes to the project:</span>
-<span class="go">apache-mynewt-core successfully upgraded to version 1.7.0</span>
-<span class="go">apache-mynewt-nimble successfully upgraded to version 1.2.0</span>
-<span class="go">mcuboot successfully upgraded to version 1.3.1</span>
+<span class="go">Upgrading apache-mynewt-core to version 1.16.0</span>
+<span class="go">Upgrading apache-mynewt-nimble to version 1.11.0</span>
+<span class="go">Upgrading mcuboot to version 2.5.0</span>
 <span class="gp">$</span>
 </pre></div>
 </div>
@@ -399,10 +405,9 @@ settings:</p>
 <p>Run the <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">build</span> <span class="pre">nrf52_boot</span></code> command to build the bootloader:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>build<span class="w"> </span>nrf52_boot
 <span class="go">Building target targets/nrf52_boot</span>
-<span class="go">Compiling repos/mcuboot/boot/bootutil/src/image_ec256.c</span>
-<span class="go">Compiling repos/mcuboot/boot/bootutil/src/image_ec.c</span>
+<span class="go">Compiling repos/mcuboot/boot/bootutil/src/image_ecdsa.c</span>
 <span class="go">Compiling repos/mcuboot/boot/bootutil/src/image_rsa.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/mbedtls/src/aes.c</span>
+<span class="go">Compiling repos/mbedtls/library/aes.c</span>
 <span class="go">Compiling repos/mcuboot/boot/bootutil/src/loader.c</span>
 <span class="go">Compiling repos/mcuboot/boot/bootutil/src/image_validate.c</span>
 <span class="go">Compiling repos/mcuboot/boot/bootutil/src/bootutil_misc.c</span>
@@ -413,7 +418,7 @@ settings:</p>
 <span class="go">Archiving sys_mfg.a</span>
 <span class="go">Archiving sys_sysinit.a</span>
 <span class="go">Archiving util_mem.a</span>
-<span class="go">Linking ~/dev/myproj/bin/targets/nrf52_boot/app/boot/mynewt/mynewt.elf</span>
+<span class="go">Linking ~/dev/myproj/bin/targets/nrf52_boot/app/@mcuboot/boot/mynewt/mynewt.elf</span>
 <span class="go">Target successfully built: targets/nrf52_boot</span>
 </pre></div>
 </div>
@@ -421,12 +426,12 @@ settings:</p>
 application:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>build<span class="w"> </span>nrf52_blinky
 <span class="go">Building target targets/nrf52_blinky</span>
-<span class="go">Assembling repos/apache-mynewt-core/hw/bsp/nrf52dk/src/arch/cortex_m4/gcc_startup_nrf52_split.s</span>
-<span class="go">Compiling repos/apache-mynewt-core/hw/bsp/nrf52dk/src/sbrk.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/boot/startup/src/interrupts.c</span>
+<span class="go">Assembling repos/apache-mynewt-core/boot/startup/src/arch/cortex_m4/cortex_m4_startup.s</span>
+<span class="go">Compiling apps/blinky/src/main.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/hw/bsp/nordic_pca10040/src/hal_bsp.c</span>
 <span class="go">Compiling repos/apache-mynewt-core/hw/cmsis-core/src/cmsis_nvic.c</span>
 <span class="go">Compiling repos/apache-mynewt-core/hw/drivers/uart/uart_hal/src/uart_hal.c</span>
-<span class="go">Assembling repos/apache-mynewt-core/hw/bsp/nrf52dk/src/arch/cortex_m4/gcc_startup_nrf52.s</span>
-<span class="go">Compiling apps/blinky/src/main.c</span>
 
 <span class="go">    ...</span>
 
@@ -475,7 +480,8 @@ application image onto the board.</p>
 <p>You should see the LED1 on the board blink!</p>
 <p>Note: If the LED does not blink, try resetting your board.</p>
 <p>If you want to erase the flash and load the image again, you can run
-<code class="docutils literal notranslate"><span class="pre">JLinkExe</span></code> to issue an <code class="docutils literal notranslate"><span class="pre">erase</span></code> command.</p>
+<code class="docutils literal notranslate"><span class="pre">nrfjprog</span> <span class="pre">--eraseall</span></code>, or run <code class="docutils literal notranslate"><span class="pre">JLinkExe</span></code> to issue an <code class="docutils literal notranslate"><span class="pre">erase</span></code>
+command.</p>
 <p><strong>Note:</strong> On Windows: Run the <code class="docutils literal notranslate"><span class="pre">jlink</span></code> command with the same arguments
 from a Windows Command Prompt terminal.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>JLinkExe<span class="w"> </span>-device<span class="w"> </span>nRF52<span class="w"> </span>-speed<span class="w"> </span><span class="m">4000</span><span class="w"> </span>-if<span class="w"> </span>SWD
@@ -489,7 +495,7 @@ from a Windows Command Prompt terminal.</p>
 <span class="go">VTref = 3.300V</span>
 
 
-<span class="go">Type &quot;connect&quot; to establish a target connection, &#39;?&#39; for help</span>
+<span class="go">Type "connect" to establish a target connection, '?' for help</span>
 <span class="go">J-Link&gt;erase</span>
 <span class="go">Cortex-M4 identified.</span>
 <span class="go">Erasing device (0;?i?)...</span>

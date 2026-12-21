@@ -35,9 +35,12 @@ Option 1
 Option 2
 ^^^^^^^^
 
-This board requires a patch version of OpenOCD 0.10.0 that is in
-development. See :doc:`Install OpenOCD <../../get_started/native_install/cross_tools>`
-instructions to install it if you do not have this version installed.
+The BSP's OpenOCD script (``arduino_primo.cfg``) uses the standard
+``interface/cmsis-dap.cfg`` and ``target/nrf52.cfg`` scripts, so any
+current OpenOCD release (0.11 or later, e.g. from your distribution's
+package manager or the `xPack OpenOCD <https://xpack.github.io/openocd/>`__
+binaries) works. See :doc:`Install OpenOCD <../../get_started/native_install/cross_tools>`
+for installation instructions.
 
 You can now use openocd to upload to Arduino Primo board via the USB
 port itself.
@@ -61,14 +64,9 @@ Run the following commands to create a new project:
         Project myproj successfully created.
         $ cd myproj
         $ newt upgrade
-        Downloading repository mynewt-core (commit: master) ...
-        Downloading repository mynewt-nimble (commit: master) ...
-        Downloading repository mcuboot (commit: master) ...
-        Downloading repository mynewt-mcumgr (commit: master) ...
-        Making the following changes to the project:
-        apache-mynewt-core successfully upgraded to version 1.7.0
-        apache-mynewt-nimble successfully upgraded to version 1.2.0
-        mcuboot successfully upgraded to version 1.3.1
+        Upgrading apache-mynewt-core to version 1.16.0
+        Upgrading apache-mynewt-nimble to version 1.11.0
+        Upgrading mcuboot to version 2.5.0
         $
 
 Create the Targets
@@ -116,9 +114,9 @@ settings:
         bsp=@apache-mynewt-core/hw/bsp/arduino_primo_nrf52
         build_profile=optimized
     targets/primoblinky
-        app=@apache-mynewt-core/apps/blinky
+        app=apps/blinky
         bsp=@apache-mynewt-core/hw/bsp/arduino_primo_nrf52
-        build_profile=optimized
+        build_profile=debug
 
 Build the Target Executables
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -130,10 +128,9 @@ Run the ``newt build primo_boot`` command to build the bootloader:
     $ newt build primo_boot
     Building target targets/primo_boot
     Compiling repos/mcuboot/boot/bootutil/src/image_rsa.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ec256.c
-    Compiling repos/apache-mynewt-core/crypto/mbedtls/src/aes.c
+    Compiling repos/mcuboot/boot/bootutil/src/image_ecdsa.c
+    Compiling repos/mbedtls/library/aes.c
     Compiling repos/mcuboot/boot/mynewt/src/main.c
-    Compiling repos/mcuboot/boot/bootutil/src/image_ec.c
     Compiling repos/mcuboot/boot/bootutil/src/loader.c
     Compiling repos/mcuboot/boot/bootutil/src/bootutil_misc.c
 
@@ -142,7 +139,7 @@ Run the ``newt build primo_boot`` command to build the bootloader:
     Archiving sys_mfg.a
     Archiving sys_sysinit.a
     Archiving util_mem.a
-    Linking ~/dev/myproj/bin/targets/primo_boot/app/boot/mynewt/mynewt.elf
+    Linking ~/dev/myproj/bin/targets/primo_boot/app/@mcuboot/boot/mynewt/mynewt.elf
     Target successfully built: targets/primo_boot
 
 Run the ``newt build primoblinky`` command to build the Blinky
@@ -152,14 +149,13 @@ application:
 
     $ newt build primoblinky
     Building target targets/primoblinky
-    Compiling repos/apache-mynewt-core/hw/drivers/uart/src/uart.c
-    Assembling repos/apache-mynewt-core/hw/bsp/arduino_primo_nrf52/src/arch/cortex_m4/gcc_startup_nrf52.s
-    Compiling repos/apache-mynewt-core/hw/bsp/arduino_primo_nrf52/src/sbrk.c
-    Compiling repos/apache-mynewt-core/hw/cmsis-core/src/cmsis_nvic.c
-    Assembling repos/apache-mynewt-core/hw/bsp/arduino_primo_nrf52/src/arch/cortex_m4/gcc_startup_nrf52_split.s
+    Compiling repos/apache-mynewt-core/boot/startup/src/interrupts.c
+    Assembling repos/apache-mynewt-core/boot/startup/src/arch/cortex_m4/cortex_m4_startup.s
     Compiling apps/blinky/src/main.c
-    Compiling repos/apache-mynewt-core/hw/drivers/uart/uart_bitbang/src/uart_bitbang.c
     Compiling repos/apache-mynewt-core/hw/bsp/arduino_primo_nrf52/src/hal_bsp.c
+    Compiling repos/apache-mynewt-core/hw/cmsis-core/src/cmsis_nvic.c
+    Compiling repos/apache-mynewt-core/hw/drivers/uart/src/uart.c
+    Compiling repos/apache-mynewt-core/hw/hal/src/sbrk.c
 
           ...
 
@@ -222,20 +218,15 @@ additional notes about the installation:
    not required for Windows 10. If you are using Windows 10 and get the
    ``unable to find CMSIS-DAP device`` error, we recommend that you
    install the driver.
-2. If the driver installation fails, we recommend that you download and
-   install the Arduino Primo CMSIS-DAP driver. Perform the following
-   steps:
+2. If the driver installation fails, install the generic ``WinUSB``
+   driver for the CMSIS-DAP interface with
+   `Zadig <https://zadig.akeo.ie>`__:
 
-   -  Download the `Arduino Primo CMSIS-DAP
-      driver <https://github.com/runtimeco/openocd-binaries/raw/master/arduino_primo_drivers.zip>`__
-      and extract the zip file.
-   -  Start Device Manager.
-   -  Select **Other Devices** > **CMSIS-DAP CDC** > **Properties** >
-      **Drivers** > **Update Driver...**.
-   -  Select **Browse my computer for driver software**.
-   -  Select the Arduino Driver folder where extracted the drivers to
-      (check the include subfolders). Click **Next** to install the
-      driver.
+   -  Select Options > List All Devices.
+   -  Select the ``CMSIS-DAP`` interface of the board from the drop
+      down menu.
+   -  Select the ``WinUSB`` driver.
+   -  Click Install Driver.
 
 Run the ``newt load primo_boot`` command again.
 
@@ -253,7 +244,7 @@ Run the ``newt load primoblinky`` command to load the Blinky application image o
 You should see the orange LED (L13), below the ON LED, on the board
 blink!
 
-**Note**: If the LED does not blink, try resetting the board. If that doesn't work, you may have an older version of the Arduino Primo, and will need to change the defined LED blink pin. To change the LED blink pin, go to the Arduino Primo BSP header file in the repos directory (``~/dev/myproj/repos/apache-mynewt-core/hw/bsp/arduino_primoo_nrf52/include/bsp/bsp.h``) and change the ``LED_BLINK_PIN`` from 20 to 25. 
+**Note**: If the LED does not blink, try resetting the board. If that doesn't work, you may have an older version of the Arduino Primo, and will need to change the LED blink pin. The Blinky application reads the pin from its ``LED_BLINK_PIN`` syscfg setting (which defaults to the BSP's ``LED_BLINK_PIN``, pin 20), so you can override it to pin 25 for your target and then rebuild and reload the image: ``newt target amend primoblinky syscfg=LED_BLINK_PIN=25``.
 
 Erase Flash
 ~~~~~~~~~~~

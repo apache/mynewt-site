@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -172,6 +174,9 @@
   </option>
   <option value="/master" selected="selected" >
     Version: master
+  </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
   </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
@@ -315,9 +320,10 @@ destination of logs.</p>
 <ul>
 <li><p><a class="reference internal" href="#log" id="id3">Log</a></p></li>
 <li><p><a class="reference internal" href="#log-handler" id="id4">Log Handler</a></p></li>
-<li><p><a class="reference internal" href="#configuring-logging-for-packages-that-an-application-uses" id="id5">Configuring Logging for Packages that an Application Uses</a></p></li>
-<li><p><a class="reference internal" href="#implementing-a-package-that-uses-logging" id="id6">Implementing a Package that Uses Logging</a></p></li>
-<li><p><a class="reference internal" href="#log-api-and-log-levels" id="id7">Log API and Log Levels</a></p></li>
+<li><p><a class="reference internal" href="#registering-logs-at-link-time" id="id5">Registering Logs at Link Time</a></p></li>
+<li><p><a class="reference internal" href="#configuring-logging-for-packages-that-an-application-uses" id="id6">Configuring Logging for Packages that an Application Uses</a></p></li>
+<li><p><a class="reference internal" href="#implementing-a-package-that-uses-logging" id="id7">Implementing a Package that Uses Logging</a></p></li>
+<li><p><a class="reference internal" href="#log-api-and-log-levels" id="id8">Log API and Log Levels</a></p></li>
 </ul>
 </li>
 </ul>
@@ -342,7 +348,7 @@ package to use. A project that requires the full logging capability must
 list the <code class="docutils literal notranslate"><span class="pre">sys/log/full</span></code> package as a dependency in its <code class="docutils literal notranslate"><span class="pre">pkg.yml</span></code>
 file:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pkg.deps:</span>
-<span class="go">    - &quot;@apache-mynewt-core/sys/log/full&quot;</span>
+<span class="go">    - "@apache-mynewt-core/sys/log/full"</span>
 </pre></div>
 </div>
 <p>You can use the <code class="docutils literal notranslate"><span class="pre">sys/log/stub</span></code> package if you want to build your
@@ -436,8 +442,34 @@ call the <code class="docutils literal notranslate"><span class="pre">log_regist
 specific purpose.</p></li>
 </ul>
 </section>
+<section id="registering-logs-at-link-time">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">Registering Logs at Link Time</a><a class="headerlink" href="#registering-logs-at-link-time" title="Link to this heading">¶</a></h3>
+<p>Instead of calling <code class="docutils literal notranslate"><span class="pre">log_register()</span></code> after <code class="docutils literal notranslate"><span class="pre">sysinit()</span></code>, a package or an
+application can define a log with one of the macros below. Each macro
+defines the log variable and puts an entry in the <code class="docutils literal notranslate"><span class="pre">log_registrations</span></code>
+link table. <code class="docutils literal notranslate"><span class="pre">log_init()</span></code> registers all logs from that table right after
+the console log, so they are ready before other packages start writing.</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Log with any handler */</span>
+<span class="n">LOG_REGISTER</span><span class="p">(</span><span class="n">app_log</span><span class="p">,</span><span class="w"> </span><span class="s">"app"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_console_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
+
+<span class="cm">/* Log in RAM circular buffer of 1024 bytes */</span>
+<span class="n">LOG_REGISTER_CBMEM</span><span class="p">(</span><span class="n">ram_log</span><span class="p">,</span><span class="w"> </span><span class="s">"ram"</span><span class="p">,</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
+
+<span class="cm">/* FCB or FCB2 log that uses whole flash area (sys/log/simple_fcb_log) */</span>
+<span class="n">LOG_REGISTER_FCB</span><span class="p">(</span><span class="n">flash_log</span><span class="p">,</span><span class="w"> </span><span class="s">"flash"</span><span class="p">,</span><span class="w"> </span><span class="n">FLASH_AREA_APP_LOG</span><span class="p">,</span><span class="w"> </span><span class="mh">0x31474F4C</span><span class="p">,</span>
+<span class="w">                 </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">app_log</span></code> and <code class="docutils literal notranslate"><span class="pre">ram_log</span></code> are <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">log</span></code> variables. <code class="docutils literal notranslate"><span class="pre">flash_log</span></code> is a
+<code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">simple_fcb_log</span></code> and its log is <code class="docutils literal notranslate"><span class="pre">&amp;flash_log.log</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">LOG_GLOBAL_IDX</span></code> enabled, a storage log should be registered before
+any entry is persisted. Otherwise entries already written to other logs
+may have lower indices than older entries of the new log. Late
+registration still works, but <code class="docutils literal notranslate"><span class="pre">log_register()</span></code> writes a warning to all
+other registered logs.</p>
+</section>
 <section id="configuring-logging-for-packages-that-an-application-uses">
-<h3><a class="toc-backref" href="#id5" role="doc-backlink">Configuring Logging for Packages that an Application Uses</a><a class="headerlink" href="#configuring-logging-for-packages-that-an-application-uses" title="Link to this heading">¶</a></h3>
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">Configuring Logging for Packages that an Application Uses</a><a class="headerlink" href="#configuring-logging-for-packages-that-an-application-uses" title="Link to this heading">¶</a></h3>
 <p>Here is an example of how an application can set the log handlers for
 the logs of the packages that the application includes.</p>
 <p>In this example, the <code class="docutils literal notranslate"><span class="pre">package1</span></code> package defines the variable
@@ -462,17 +494,17 @@ circular buffer.</p>
 
 
 
-<span class="w">    </span><span class="n">log_register</span><span class="p">(</span><span class="s">&quot;package1_log&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">package1_log</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_console_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">log_register</span><span class="p">(</span><span class="s">"package1_log"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">package1_log</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_console_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
 
 <span class="w">    </span><span class="n">cbmem_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">cbmem</span><span class="p">,</span><span class="w"> </span><span class="n">cbmem_buf</span><span class="p">,</span><span class="w"> </span><span class="n">MAX_CBMEM_BUF</span><span class="p">);</span>
-<span class="w">    </span><span class="n">log_register</span><span class="p">(</span><span class="s">&quot;package2_log&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">package2_log</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_cbmem_handler</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">cbmem</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">log_register</span><span class="p">(</span><span class="s">"package2_log"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">package2_log</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_cbmem_handler</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">cbmem</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_SYSLEVEL</span><span class="p">);</span>
 
 <span class="p">}</span>
 </pre></div>
 </div>
 </section>
 <section id="implementing-a-package-that-uses-logging">
-<h3><a class="toc-backref" href="#id6" role="doc-backlink">Implementing a Package that Uses Logging</a><a class="headerlink" href="#implementing-a-package-that-uses-logging" title="Link to this heading">¶</a></h3>
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">Implementing a Package that Uses Logging</a><a class="headerlink" href="#implementing-a-package-that-uses-logging" title="Link to this heading">¶</a></h3>
 <p>This example shows how a package logs to console. The package registers
 default logging properties to use the console, but allows an application
 to override the values. It defines the <code class="docutils literal notranslate"><span class="pre">my_package_log</span></code> variable and
@@ -494,16 +526,16 @@ handler:</p>
 <span class="w">    </span><span class="p">...</span>
 
 <span class="w">    </span><span class="cm">/* register my log with a name to the system */</span>
-<span class="w">    </span><span class="n">log_register</span><span class="p">(</span><span class="s">&quot;log&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_package_log</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_console_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_LEVEL_DEBUG</span><span class="p">);</span>
+<span class="w">    </span><span class="n">log_register</span><span class="p">(</span><span class="s">"log"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_package_log</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">log_console_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_LEVEL_DEBUG</span><span class="p">);</span>
 
-<span class="w">    </span><span class="n">LOG_DEBUG</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_package_log</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_MODULE_DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;bla&quot;</span><span class="p">);</span>
-<span class="w">    </span><span class="n">LOG_DEBUG</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_package_log</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_MODULE_DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;bab&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">LOG_DEBUG</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_package_log</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_MODULE_DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="s">"bla"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">LOG_DEBUG</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_package_log</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_MODULE_DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="s">"bab"</span><span class="p">);</span>
 <span class="p">}</span>
 </pre></div>
 </div>
 </section>
 <section id="log-api-and-log-levels">
-<h3><a class="toc-backref" href="#id7" role="doc-backlink">Log API and Log Levels</a><a class="headerlink" href="#log-api-and-log-levels" title="Link to this heading">¶</a></h3>
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">Log API and Log Levels</a><a class="headerlink" href="#log-api-and-log-levels" title="Link to this heading">¶</a></h3>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
 <dl class="c macro">
@@ -575,6 +607,60 @@ handler:</p>
 <dt class="sig sig-object c" id="c.LOG_STATS_INCN">
 <span class="target" id="full_2include_2log_2log_8h_1a64ee73ba4b34cbd0f5c7d09fc7ed090c"></span><span class="sig-name descname"><span class="n"><span class="pre">LOG_STATS_INCN</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">log</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">cnt</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.LOG_STATS_INCN" title="Link to this definition">¶</a><br /></dt>
 <dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.LOG_REGISTRATION_ENTRY">
+<span class="target" id="full_2include_2log_2log_8h_1a91347dda813302b655196fee5747bf44"></span><span class="sig-name descname"><span class="n"><span class="pre">LOG_REGISTRATION_ENTRY</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">entry</span></span>, <span class="n"><span class="pre">log_ptr</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">handler</span></span>, <span class="n"><span class="pre">arg</span></span>, <span class="n"><span class="pre">level</span></span>, <span class="n"><span class="pre">init</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.LOG_REGISTRATION_ENTRY" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Put log in log_registrations link table. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entry</strong> – - name of table element, must be unique </p></li>
+<li><p><strong>log_ptr</strong> – - pointer to struct log </p></li>
+<li><p><strong>name</strong> – - log name </p></li>
+<li><p><strong>handler</strong> – - log handler </p></li>
+<li><p><strong>arg</strong> – - argument for log handler </p></li>
+<li><p><strong>level</strong> – - log level </p></li>
+<li><p><strong>init</strong> – - optional init function, see struct <a class="reference internal" href="#structlog__reg__entry"><span class="std std-ref">log_reg_entry</span></a></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.LOG_REGISTER">
+<span class="target" id="full_2include_2log_2log_8h_1afc5c7bc433efa2a43077d0cbec8bf98c"></span><span class="sig-name descname"><span class="n"><span class="pre">LOG_REGISTER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">var</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">handler</span></span>, <span class="n"><span class="pre">arg</span></span>, <span class="n"><span class="pre">level</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.LOG_REGISTER" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Define log that is registered by <a class="reference internal" href="#full_2include_2log_2log_8h_1a2508fad025e49f9746b6c178dce6917e"><span class="std std-ref">log_init()</span></a>. </p>
+<p>i.e. LOG_REGISTER(app_log, “app”, &amp;log_console_handler, NULL, LOG_SYSLEVEL);</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>var</strong> – - name of struct log variable that is defined by this macro </p></li>
+<li><p><strong>name</strong> – - log name </p></li>
+<li><p><strong>handler</strong> – - log handler </p></li>
+<li><p><strong>arg</strong> – - argument for log handler </p></li>
+<li><p><strong>level</strong> – - log level </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.LOG_REGISTER_CBMEM">
+<span class="target" id="full_2include_2log_2log_8h_1acdef8fdc6abf1c2b4c246bcfaee9b2e7"></span><span class="sig-name descname"><span class="n"><span class="pre">LOG_REGISTER_CBMEM</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">var</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">size</span></span>, <span class="n"><span class="pre">level</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.LOG_REGISTER_CBMEM" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Define cbmem log that is registered by <a class="reference internal" href="#full_2include_2log_2log_8h_1a2508fad025e49f9746b6c178dce6917e"><span class="std std-ref">log_init()</span></a>. </p>
+<p>i.e. LOG_REGISTER_CBMEM(app_log, “app”, 1024, LOG_SYSLEVEL);</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>var</strong> – - name of struct log variable that is defined by this macro </p></li>
+<li><p><strong>name</strong> – - log name </p></li>
+<li><p><strong>size</strong> – - size of cbmem buffer in bytes </p></li>
+<li><p><strong>level</strong> – - log level </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 </div>
 <div class="breathe-sectiondef docutils container">
@@ -1437,6 +1523,22 @@ om_len: `LOG_HDR_SIZE` + 3
 </dl>
 </dd></dl>
 
+<dl class="c function">
+<dt class="sig sig-object c" id="c.log_register_entry">
+<span class="target" id="full_2include_2log_2log_8h_1a3971cf036b39bd3fbc3f2f21bf6770f0"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">log_register_entry</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.log_reg_entry" title="log_reg_entry"><span class="n"><span class="pre">log_reg_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">entry</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.log_register_entry" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Registers log described by link table entry. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entry</strong> – - entry with log parameters</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success; nonzero on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-variables">Variables</p>
@@ -1697,6 +1799,55 @@ om_len: `LOG_HDR_SIZE` + 3
 <dt class="sig sig-object c" id="c.log.l_th">
 <span class="target" id="structlog_1aa57ea29e31bae589202573ed2436bd23"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.log_trailer_handler" title="log_trailer_handler"><span class="n"><span class="pre">log_trailer_handler</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">l_th</span></span></span><a class="headerlink" href="#c.log.l_th" title="Link to this definition">¶</a><br /></dt>
 <dd></dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.log_reg_entry">
+<span class="target" id="structlog__reg__entry"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">log_reg_entry</span></span></span><a class="headerlink" href="#c.log_reg_entry" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;log.h&gt;</em></div>
+<p>Log that is registered automatically by <a class="reference internal" href="#full_2include_2log_2log_8h_1a2508fad025e49f9746b6c178dce6917e"><span class="std std-ref">log_init()</span></a>. </p>
+<p>Entries are collected at link time in log_registrations table, use <a class="reference internal" href="#full_2include_2log_2log_8h_1afc5c7bc433efa2a43077d0cbec8bf98c"><span class="std std-ref">LOG_REGISTER()</span></a> or <a class="reference internal" href="#full_2include_2log_2log_8h_1acdef8fdc6abf1c2b4c246bcfaee9b2e7"><span class="std std-ref">LOG_REGISTER_CBMEM()</span></a> to add one. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.log_reg_entry.name">
+<span class="target" id="structlog__reg__entry_1a9119aa103eee1494654a652ea8c22d9a"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">name</span></span></span><a class="headerlink" href="#c.log_reg_entry.name" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Log name. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.log_reg_entry.log">
+<span class="target" id="structlog__reg__entry_1a8f9b527dae97b9cd3fd6227a09cbff25"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.log_reg_entry.log" title="log"><span class="n"><span class="pre">log</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">log</span></span></span><a class="headerlink" href="#c.log_reg_entry.log" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Log to register. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.log_reg_entry.handler">
+<span class="target" id="structlog__reg__entry_1a58deceb6719472574521a24176e29163"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.log_handler" title="log_handler"><span class="n"><span class="pre">log_handler</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">handler</span></span></span><a class="headerlink" href="#c.log_reg_entry.handler" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Log handler. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.log_reg_entry.arg">
+<span class="target" id="structlog__reg__entry_1a5fb6e584dab273bddfd0d3bd27967b91"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">arg</span></span></span><a class="headerlink" href="#c.log_reg_entry.arg" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Argument passed to log handler. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.log_reg_entry.level">
+<span class="target" id="structlog__reg__entry_1ab1c06cfb4620ac15d4b28cd564307a46"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">level</span></span></span><a class="headerlink" href="#c.log_reg_entry.level" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Log level. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.log_reg_entry.init">
+<span class="target" id="structlog__reg__entry_1a5b4328e18629d552cc680897ffcba081"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">init</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.log_reg_entry" title="log_reg_entry"><span class="n"><span class="pre">log_reg_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">entry</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.log_reg_entry.init" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Optional function that prepares log storage and registers log by calling <a class="reference internal" href="#full_2include_2log_2log_8h_1a3971cf036b39bd3fbc3f2f21bf6770f0"><span class="std std-ref">log_register_entry()</span></a>. </p>
+<p>If NULL, <a class="reference internal" href="#full_2include_2log_2log_8h_1a3971cf036b39bd3fbc3f2f21bf6770f0"><span class="std std-ref">log_register_entry()</span></a> is called directly. </p>
+</dd></dl>
 
 </div>
 </dd></dl>

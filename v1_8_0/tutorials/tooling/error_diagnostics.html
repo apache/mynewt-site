@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -172,6 +174,9 @@
   </option>
   <option value="/master" >
     Version: master
+  </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
   </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
@@ -295,6 +300,17 @@ comprehensive. It does give an overview of some facilities more commonly
 used.</p>
 <p>To create output for this demo, I’m including the ‘test/crash_test’ package
 while building the ‘slinky’ app.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The console, gdb and newtmgr output in this section is illustrative
+and was captured with an older Mynewt release, before newtmgr was
+replaced by the mcumgr-based <code class="docutils literal notranslate"><span class="pre">mgmt/smp</span></code> code. Function names
+(e.g. <code class="docutils literal notranslate"><span class="pre">nmgr_handle_req()</span></code>, <code class="docutils literal notranslate"><span class="pre">crash_test_nmgr_write()</span></code>), file names,
+addresses and line numbers will differ with current releases (the
+crash test management handler is now <code class="docutils literal notranslate"><span class="pre">crash_test_mgmt_write()</span></code> in
+<code class="docutils literal notranslate"><span class="pre">test/crash_test/src/crash_mgmt.c</span></code>), but the techniques shown still
+apply.</p>
+</div>
 <section id="crash-with-console">
 <h2>Crash with Console<a class="headerlink" href="#crash-with-console" title="Link to this heading">¶</a></h2>
 <p>When system restarts due to an error, we always attempt to do it
@@ -319,22 +335,22 @@ that function.</p>
 <p>You would then take these values, and match them against the image
 you’re running on the target.</p>
 <p>For example:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>arm-elf-linux-gdb<span class="w"> </span>bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>arm-elf-linux-gdb<span class="w"> </span>bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf
 <span class="go">GNU gdb (GDB) 7.8.1</span>
 <span class="go">  ...</span>
-<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.</span>
+<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">list *0x00014e58</span>
 <span class="go">0x14e58 is in crash_device (repos/apache-mynewt-core/test/crash_test/src/crash_test.c:47).</span>
-<span class="go">42      if (!strcmp(how, &quot;div0&quot;)) {</span>
+<span class="go">42      if (!strcmp(how, "div0")) {</span>
 <span class="go">43</span>
 <span class="go">44          val1 = 42;</span>
 <span class="go">45          val2 = 0;</span>
 <span class="go">46</span>
 <span class="go">47          val3 = val1 / val2;</span>
-<span class="go">48          console_printf(&quot;42/0 = %d\n&quot;, val3);</span>
-<span class="go">49      } else if (!strcmp(how, &quot;jump0&quot;)) {</span>
+<span class="go">48          console_printf("42/0 = %d\n", val3);</span>
+<span class="go">49      } else if (!strcmp(how, "jump0")) {</span>
 <span class="go">50          ((void (*)(void))0)();</span>
-<span class="go">51      } else if (!strcmp(how, &quot;ref0&quot;)) {</span>
+<span class="go">51      } else if (!strcmp(how, "ref0")) {</span>
 </pre></div>
 </div>
 <p>You can see that the system crashed due to divide-by-zero.</p>
@@ -412,12 +428,12 @@ pushed to stack. Given where Mynewt is ported to, there’s always function
 return address pushed there.</p>
 <p>You would then take these values, and see if they seem legit. Here we’ll
 show what to do with the output above.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>arm-elf-linux-gdb<span class="w"> </span>bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>arm-elf-linux-gdb<span class="w"> </span>bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf
 <span class="go">GNU gdb (GDB) 7.8.1</span>
 <span class="go">Copyright (C) 2014 Free Software Foundation, Inc.</span>
 <span class="go">...</span>
-<span class="go">No symbol table is loaded.  Use the &quot;file&quot; command.</span>
-<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.</span>
+<span class="go">No symbol table is loaded.  Use the "file" command.</span>
+<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">list *0x0001501b</span>
 <span class="go">0x1501b is in crash_test_nmgr_write (repos/apache-mynewt-core/test/crash_test/src/crash_nmgr.c:68).</span>
 <span class="go">63      if (rc != 0) {</span>
@@ -487,7 +503,7 @@ show what to do with the output above.</p>
 <span class="go">518 {</span>
 <span class="go">519     if (length != CborIndefiniteLength &amp;&amp; length &gt; SIZE_MAX / 2)</span>
 <span class="go">520         return CborErrorDataTooLarge;</span>
-<span class="go">521     return create_container(encoder, mapEncoder, length, MapType &lt;&lt; MajorTypeShift);     &lt;-- I don&#39;t think this is relevant either.</span>
+<span class="go">521     return create_container(encoder, mapEncoder, length, MapType &lt;&lt; MajorTypeShift);     &lt;-- I don't think this is relevant either.</span>
 <span class="go">522 }</span>
 <span class="go">523</span>
 <span class="go">524 /**</span>
@@ -520,9 +536,9 @@ If image slot1 and coredump areas are co-located, coredump will overwrite the im
 <section id="fetching-coredump-with-newtmgr">
 <h3>Fetching Coredump with newtmgr<a class="headerlink" href="#fetching-coredump-with-newtmgr" title="Link to this heading">¶</a></h3>
 <p>newtmgr coredump management commands are handled by imgmgr. You can query whether corefile is present, download one if it exists, and then erase the area afterwards.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>newtmgr<span class="w"> </span>-c<span class="w"> </span>ttys005<span class="w"> </span>image<span class="w"> </span>corelist
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newtmgr<span class="w"> </span>-c<span class="w"> </span>ttys005<span class="w"> </span>image<span class="w"> </span>corelist
 <span class="go">Corefile present</span>
-<span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>newtmgr<span class="w"> </span>-c<span class="w"> </span>ttys005<span class="w"> </span>image<span class="w"> </span>coredownload<span class="w"> </span>-e<span class="w"> </span>core.elf
+<span class="gp">$ </span>newtmgr<span class="w"> </span>-c<span class="w"> </span>ttys005<span class="w"> </span>image<span class="w"> </span>coredownload<span class="w"> </span>-e<span class="w"> </span>core.elf
 <span class="go">0</span>
 <span class="go">512</span>
 <span class="go">1024</span>
@@ -530,7 +546,7 @@ If image slot1 and coredump areas are co-located, coredump will overwrite the im
 <span class="go"> ...</span>
 <span class="go">65676</span>
 <span class="go">Done writing core file to core.elf; hash=7e20dcdd136c6796fcb2a51e7384e90800d2ec045f2ee088af32529e929e2130</span>
-<span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>newtmgr<span class="w"> </span>-c<span class="w"> </span>ttys005<span class="w"> </span>image<span class="w"> </span>coreerase
+<span class="gp">$ </span>newtmgr<span class="w"> </span>-c<span class="w"> </span>ttys005<span class="w"> </span>image<span class="w"> </span>coreerase
 <span class="go">Done</span>
 </pre></div>
 </div>
@@ -540,8 +556,11 @@ If image slot1 and coredump areas are co-located, coredump will overwrite the im
 <h3>Coredump Analysis Offline<a class="headerlink" href="#coredump-analysis-offline" title="Link to this heading">¶</a></h3>
 <p>Not all GDB configurations support corefiles. Specifically for the
 architecture we’re showing here, ‘arm-none-eabi-gdb’ does not have it
-built in. However, ‘arm-elf-linux-gdb’ does.</p>
-<p>Here’s how I built it with MacOS:</p>
+built in. However, a gdb built with support for an ARM Linux target does,
+for example <code class="docutils literal notranslate"><span class="pre">gdb-multiarch</span></code> on Debian/Ubuntu, the system <code class="docutils literal notranslate"><span class="pre">gdb</span></code> on
+Fedora (built with <code class="docutils literal notranslate"><span class="pre">--enable-targets=...,arm-linux-gnu</span></code>), or a gdb
+built from source with <code class="docutils literal notranslate"><span class="pre">--target=arm-elf-linux</span></code> (‘arm-elf-linux-gdb’).</p>
+<p>Here’s how I built ‘arm-elf-linux-gdb’ with MacOS:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">tar xvzf gdb-7.8.1.tar.gz</span>
 <span class="go">cd gdb-7.8.1</span>
 <span class="go">./configure --target=arm-elf-linux --without-lzma --without-guile --without-libunwind-ia64 --with-zlib</span>
@@ -560,31 +579,31 @@ built in. However, ‘arm-elf-linux-gdb’ does.</p>
 </div>
 <p>Now that I have a suitable version of gdb at hand, I can use it to analyze
 the corefile.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>arm-elf-linux-gdb<span class="w"> </span>bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf<span class="w"> </span>core.elf
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>arm-elf-linux-gdb<span class="w"> </span>bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf<span class="w"> </span>core.elf
 <span class="go">GNU gdb (GDB) 7.8.1</span>
 <span class="go">Copyright (C) 2014 Free Software Foundation, Inc.</span>
 <span class="go">License GPLv3+: GNU GPL version 3 or later &lt;http://gnu.org/licenses/gpl.html&gt;</span>
 <span class="go">This is free software: you are free to change and redistribute it.</span>
-<span class="go">There is NO WARRANTY, to the extent permitted by law.  Type &quot;show copying&quot;</span>
-<span class="go">and &quot;show warranty&quot; for details.</span>
-<span class="go">This GDB was configured as &quot;--host=x86_64-apple-darwin14.5.0 --target=arm-elf-linux&quot;.</span>
-<span class="go">Type &quot;show configuration&quot; for configuration details.</span>
+<span class="go">There is NO WARRANTY, to the extent permitted by law.  Type "show copying"</span>
+<span class="go">and "show warranty" for details.</span>
+<span class="go">This GDB was configured as "--host=x86_64-apple-darwin14.5.0 --target=arm-elf-linux".</span>
+<span class="go">Type "show configuration" for configuration details.</span>
 <span class="go">For bug reporting instructions, please see:</span>
 <span class="go">&lt;http://www.gnu.org/software/gdb/bugs/&gt;.</span>
 <span class="go">Find the GDB manual and other documentation resources online at:</span>
 <span class="go">&lt;http://www.gnu.org/software/gdb/documentation/&gt;.</span>
-<span class="go">For help, type &quot;help&quot;.</span>
-<span class="go">Type &quot;apropos word&quot; to search for commands related to &quot;word&quot;...</span>
-<span class="go">No symbol table is loaded.  Use the &quot;file&quot; command.</span>
-<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.</span>
+<span class="go">For help, type "help".</span>
+<span class="go">Type "apropos word" to search for commands related to "word"...</span>
+<span class="go">No symbol table is loaded.  Use the "file" command.</span>
+<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.</span>
 <span class="go">[New process 1]</span>
 <span class="gp">#</span><span class="m">0</span><span class="w">  </span>0x00014f28<span class="w"> </span><span class="k">in</span><span class="w"> </span>crash_device<span class="w"> </span><span class="o">(</span>
-<span class="go">     how=how@entry=0x20001dc8 &lt;os_main_stack+3904&gt; &quot;div0&quot;)</span>
+<span class="go">     how=how@entry=0x20001dc8 &lt;os_main_stack+3904&gt; "div0")</span>
 <span class="go">     at repos/apache-mynewt-core/test/crash_test/src/crash_test.c:47</span>
 <span class="go">47          val3 = val1 / val2;</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">bt</span>
 <span class="gp">#</span><span class="m">0</span><span class="w">  </span>0x00014f28<span class="w"> </span><span class="k">in</span><span class="w"> </span>crash_device<span class="w"> </span><span class="o">(</span>
-<span class="go">    how=how@entry=0x20001dc8 &lt;os_main_stack+3904&gt; &quot;div0&quot;)</span>
+<span class="go">    how=how@entry=0x20001dc8 &lt;os_main_stack+3904&gt; "div0")</span>
 <span class="go">    at repos/apache-mynewt-core/test/crash_test/src/crash_test.c:47</span>
 <span class="gp">#</span><span class="m">1</span><span class="w">  </span>0x0001501a<span class="w"> </span><span class="k">in</span><span class="w"> </span>crash_test_nmgr_write<span class="w"> </span><span class="o">(</span><span class="nv">cb</span><span class="o">=</span>0x20003464<span class="w"> </span>&lt;nmgr_task_cbuf&gt;<span class="o">)</span>
 <span class="go">    at repos/apache-mynewt-core/test/crash_test/src/crash_nmgr.c:67</span>
@@ -635,15 +654,15 @@ stack, and ‘stkuse’ is how much of it we think the task used it.</p>
 <p>There are some helper macros for this when using gdb also. You’ll need
 to eyeball the stack manually, but at least it will tell you where to
 find the stacks.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">[marko@IsMyLaptop:~/src2/incubator-mynewt-blinky]$ </span>newt<span class="w"> </span>debug<span class="w"> </span>slinky_nrf52
-<span class="go">Debugging bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>debug<span class="w"> </span>slinky_nrf52
+<span class="go">Debugging bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf</span>
 <span class="go"> ...</span>
-<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/apps/slinky/slinky.elf...done.</span>
+<span class="go">Reading symbols from bin/targets/slinky_nrf52/app/@apache-mynewt-core/apps/slinky/slinky.elf...done.</span>
 <span class="go">os_tick_idle (ticks=128)</span>
 <span class="go">     at repos/apache-mynewt-core/hw/mcu/nordic/nrf52xxx/src/hal_os_tick.c:164</span>
 <span class="go">164     if (ticks &gt; 0) {</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">os_tasks</span>
-<span class="go">Undefined command: &quot;os_tasks&quot;.  Try &quot;help&quot;.</span>
+<span class="go">Undefined command: "os_tasks".  Try "help".</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">source repos/apache-mynewt-core/compiler/gdbmacros/os.gdb</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">os_tasks</span>
 <span class="go"> prio state      stack  stksz       task name</span>
@@ -725,10 +744,10 @@ the default networking memory pool, msys_1.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">source repos/apache-mynewt-core/compiler/gdbmacros/mbuf.gdb</span>
 <span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">mn_msys1_print</span>
 <span class="go">Mbuf addr: 0x20001ef0</span>
-<span class="go">Mbuf header: $1 = {om_data = 0x20002380 &lt;os_msys_init_1_data+1168&gt; &quot;\244$&quot;,</span>
-<span class="go">  om_flags = 0 &#39;\000&#39;, om_pkthdr_len = 8 &#39;\b&#39;, om_len = 14,</span>
+<span class="go">Mbuf header: $1 = {om_data = 0x20002380 &lt;os_msys_init_1_data+1168&gt; "\244$",</span>
+<span class="go">  om_flags = 0 '\000', om_pkthdr_len = 8 '\b', om_len = 14,</span>
 <span class="go">  om_omp = 0x20002ca0 &lt;os_msys_init_1_mbuf_pool&gt;, om_next = {sle_next = 0x0},</span>
-<span class="go">  om_databuf = 0x20001f00 &lt;os_msys_init_1_data+16&gt; &quot;\016&quot;}</span>
+<span class="go">  om_databuf = 0x20001f00 &lt;os_msys_init_1_data+16&gt; "\016"}</span>
 <span class="go">Packet header: $2 = {omp_len = 14, omp_flags = 0, omp_next = {stqe_next = 0x0}}</span>
 <span class="go">  ....</span>
 <span class="go">---Type &lt;return&gt; to continue, or q &lt;return&gt; to quit---q</span>
@@ -738,7 +757,7 @@ the default networking memory pool, msys_1.</p>
 
 <span class="go">Prints all mbufs in the first msys pool.  Both allocated and unallocated mbufs</span>
 <span class="go">are printed.</span>
-<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">mn_msys1_free_print</span>
+<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">mn_msys1_free_list</span>
 <span class="go">Mbuf addr: 0x20002138</span>
 <span class="go"> ....</span>
 <span class="go">Mbuf addr: 0x20002b7c</span>
@@ -752,10 +771,10 @@ the default networking memory pool, msys_1.</p>
 has been set up, it’ll write a record either when system is asked
 to reset (managed reset), or when system is coming back after an
 unexpected reset.</p>
-<p>To facilitate the latter, you should include a call from main()
+<p>To facilitate the latter, you should include a call from mynewt_main()
 to reboot package, reporting what HAL is telling you.</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span>
-<span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span>
+<span class="nf">mynewt_main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span>
 <span class="p">{</span>
 
 <span class="w">    </span><span class="n">sysinit</span><span class="p">();</span>
@@ -769,7 +788,7 @@ or hardware watchdog (the cause determination is MCU specific, so YMMV).
 As you remember, exit via assert() and unhandled interrupt is going
 via the dumper. So these kind of reboots will show up as ‘SOFT’ reset.</p>
 <p>Restarts due to hardware watchdog will show up here, however. You can also
-add a printout to beginning of main(), outputting what hal_reset_cause_str()
+add a printout to beginning of mynewt_main(), outputting what hal_reset_cause_str()
 returns. That will generate a report on the console.</p>
 </section>
 </section>

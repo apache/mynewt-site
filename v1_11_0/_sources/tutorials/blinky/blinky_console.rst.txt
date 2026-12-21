@@ -27,31 +27,34 @@ shell and console connectivity. You can use blinky on a different board.
 Modify the Dependencies and Configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Modify the package dependencies in your application target's ``pkg.yml``
-file as follows:
+Modify the package dependencies in your application's ``pkg.yml``
+file (``apps/blinky/pkg.yml``) and add the shell package:
+``@apache-mynewt-core/sys/shell``.
 
--  Add the shell package: ``@apache-mynewt-core/sys/shell``.
--  Replace the ``@apache-mynewt-core/sys/console/stub`` package with the
-   ``@apache-mynewt-core/sys/console/full`` package.
+Blinky already depends on the ``@apache-mynewt-core/sys/console``
+package. The console implementation is selected with the
+``CONSOLE_IMPLEMENTATION`` syscfg setting, which defaults to ``full``
+(the full console with input support that the shell needs), so you do
+not need to change the console dependency.
 
-   **Note**: If you are using version 1.1 or lower of blinky, the
-   ``@apache-mynewt-core/sys/console/full`` package may be already
-   listed as a dependency.
-
-The updated ``pkg.yml`` file should have the following two lines:
+The updated ``pkg.yml`` file should have the following dependencies:
 
 .. code-block:: yaml
+    :emphasize-lines: 6
 
     pkg.deps:
-        - "@apache-mynewt-core/sys/console/full"
+        - "@apache-mynewt-core/kernel/os"
+        - "@apache-mynewt-core/hw/hal"
+        - "@apache-mynewt-core/sys/console"
+        - "@apache-mynewt-core/sys/log"
         - "@apache-mynewt-core/sys/shell"
 
 This lets the newt system know that it needs to pull in the code for the
 console and the shell.
 
 Modify the system configuration settings to enable Shell and Console
-ticks and prompt. Add the following to your application target's
-``syscfg.yml`` file:
+ticks and prompt. Add the following to the ``syscfg.vals`` section of
+your application's ``syscfg.yml`` file (``apps/blinky/syscfg.yml``):
 
 .. code-block:: yaml
 
@@ -63,13 +66,13 @@ ticks and prompt. Add the following to your application target's
 Use the OS Default Event Queue to Process Blinky Timer and Shell Events
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Mynewt creates a main task that executes the application ``main()``
+Mynewt creates a main task that executes the application ``mynewt_main()``
 function. It also creates an OS default event queue that packages can
 use to queue their events. Shell uses the OS default event queue for
-Shell events, and ``main()`` can process the events in the context of
+Shell events, and ``mynewt_main()`` can process the events in the context of
 the main task.
 
-Blinky's main.c is very simple. It only has a ``main()`` function that
+Blinky's main.c is very simple. It only has a ``mynewt_main()`` function that
 executes an infinite loop to toggle the LED and sleep for one second. We
 will modify blinky:
 
@@ -77,7 +80,7 @@ will modify blinky:
    of sleeping. The timer events are added to the OS default event
    queue.
 -  To process events from the OS default event queue inside the infinite
-   loop in ``main()``.
+   loop in ``mynewt_main()``.
 
 This allows the main task to process both Shell events and the timer
 events to toggle the LED from the OS default event queue.
@@ -86,8 +89,8 @@ Modify main.c
 ~~~~~~~~~~~~~
 
 Initialize a os_callout timer and move the toggle code from the while
-loop in ``main()`` to the event callback function. Add the following
-code above the ``main()`` function:
+loop in ``mynewt_main()`` to the event callback function. Add the following
+code above the ``mynewt_main()`` function:
 
 .. code-block:: cpp
 
@@ -120,26 +123,21 @@ code above the ``main()`` function:
         os_callout_reset(&blinky_callout, OS_TICKS_PER_SEC);
     }
 
-In ``main()``, add the call to the ``init_timer()`` function before the
+In ``mynewt_main()``, add the call to the ``init_timer()`` function before the
 while loop and modify the while loop to process events from the OS
 default event queue:
 
 .. code-block:: cpp
-    :emphasize-lines: 14,16
+    :emphasize-lines: 10,12
 
     int
-    main(int argc, char **argv)
+    mynewt_main(int argc, char **argv)
     {
-
         int rc;
-
-    #ifdef ARCH_sim
-        mcu_sim_parse_args(argc, argv);
-    #endif
 
         sysinit();
 
-        g_led_pin = LED_BLINK_PIN;
+        g_led_pin = MYNEWT_VAL(LED_BLINK_PIN);
         hal_gpio_init_out(g_led_pin, 1);
         init_timer();
         while (1) {
@@ -175,11 +173,11 @@ so we choose 0.
 
        ...
 
-    Archiving util_mem.a
     Linking /home/me/dev/myproj/bin/targets/nrf52_blinky/app/apps/blinky/blinky.elf
-    App image succesfully generated: /home/me/dev/myproj/bin/targets/nrf52_blinky/app/apps/blinky/blinky.elf
+    Target successfully built: targets/nrf52_blinky
+    App image successfully generated: /home/me/dev/myproj/bin/targets/nrf52_blinky/app/apps/blinky/blinky.img
     Loading app image into slot 1
-    [/home/me/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52dk/nrf52dk_debug.sh /home/me/dev/myproj/repos/apache-mynewt-core/hw/bsp/nrf52dk /home/me/dev/myproj/bin/targets/nrf52_blinky/app/apps/blinky]
+    [/home/me/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca10040/nordic_pca10040_debug.sh /home/me/dev/myproj/repos/apache-mynewt-core/hw/bsp/nordic_pca10040 /home/me/dev/myproj/bin/targets/nrf52_blinky/app/apps/blinky/blinky]
     Debugging /home/me/dev/myproj/bin/targets/nrf52_blinky/app/apps/blinky/blinky.elf
 
 Set Up a Serial Connection
@@ -210,26 +208,35 @@ a Windows COM port: ``/dev/ttyS<N>`` maps to ``COM<N+1>``. For example,
 
 You can also use the Windows Device Manager to locate the COM port.
 
-To test and make sure that the Shell is running, first just hit :
+To test and make sure that the Shell is running, first just hit <return>.
+The shell starts in the ``compat`` module, which holds the OS commands:
 
 .. code-block:: console
 
-    004543 shell>
+    compat>
 
 You can try some commands:
 
 .. code-block:: console
 
-    003005 shell> help
-    003137 Available modules:
-    003137 os
-    003138 prompt
-    003138 To select a module, enter 'select <module name>'.
-    003140 shell> prompt
-    003827 help
-    003827 ticks                         shell ticks command
-    004811 shell> prompt ticks off
-    005770  Console Ticks off
+    compat> help
+    000253 date                          show system date
+    000255 help
+    000257 lsdev                         list OS devices
+    000259 mpool                         show system mpool
+    000260 reset                         reset system
+    000262 reset_cause                   Print reset cause.
+    000264 select
+    000265 tasks                         show os tasks
+    000267 uptime                        Display system up time
+    compat> select
+    shell> help
+    001020 Available modules:
+    001021 compat
+    001021 prompt
+    001022 To select a module, enter 'select <module name>'.
+    shell> prompt ticks off
+    001490  Console Ticks off
     shell> prompt ticks on
-    006404  Console Ticks on
-    006404 shell>
+    001650  Console Ticks on
+    shell>

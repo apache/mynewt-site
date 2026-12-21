@@ -14,6 +14,7 @@ Project Blinky
    Blinky on RedBear Nano 2 <rbnano2>
    Blinky on STM32F4-Discovery <blinky_stm32f4disc>
    Blinky on STM32F303-Discovery <blinky_STM32F303>
+   Pin Wheel Mods on STM32F303-Discovery <blinky_pin-wheel-mods>
    Add Console and Shell to Blinky <blinky_console>
 
 The set of Blinky tutorials show you how to create, build, and run a

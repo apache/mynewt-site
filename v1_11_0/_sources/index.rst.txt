@@ -48,7 +48,8 @@ operational functionality built into the operating system. Typically,
 connected devices built with these microcontrollers perform a myriad of
 functions:
 
--  Networking Stacks: Bluetooth Low Energy and Thread
+-  Networking Stacks: Bluetooth Low Energy, Bluetooth Mesh, LoRaWAN and
+   TCP/IP
 
 -  Peripherals: PWM to drive motors, ADCs to measure sensor data, and
    RTCs to keep time.

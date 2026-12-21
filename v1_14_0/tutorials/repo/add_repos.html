@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -170,6 +172,9 @@
   </option>
   <option value="/master" >
     Version: master
+  </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
   </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
@@ -335,15 +340,15 @@ cannot be contained in the <code class="docutils literal notranslate"><span clas
 <p>View the <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> section and you will see a line describing the
 repos:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">project.repositories</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-Mynewt-core</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-mynewt-core</span>
 </pre></div>
 </div>
 <p>By default, this newly created project uses a single repo called
-<code class="docutils literal notranslate"><span class="pre">apache-Mynewt-core</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">apache-mynewt-core</span></code>.</p>
 <p>If you wish to add additional repos, you would add additional lines to
 the <code class="docutils literal notranslate"><span class="pre">project.repositories</span></code> variable like this.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">project.repositories</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-Mynewt-core</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-mynewt-core</span>
 <span class="hll"><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">another_repo_named_x</span>
 </span></pre></div>
 </div>
@@ -354,7 +359,7 @@ the <code class="docutils literal notranslate"><span class="pre">project.reposit
 a repo descriptor for each repository you include that gives <code class="docutils literal notranslate"><span class="pre">newt</span></code>
 information on obtaining the repo.</p>
 <p>In the same <code class="docutils literal notranslate"><span class="pre">myproj</span></code> above you will see the following repo descriptor.</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">repository.apache-Mynewt-core</span><span class="p">:</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">repository.apache-mynewt-core</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
 <span class="w">    </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1-latest</span>
 <span class="w">    </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache</span>
@@ -362,12 +367,21 @@ information on obtaining the repo.</p>
 </pre></div>
 </div>
 <p>A repo descriptor starts with <code class="docutils literal notranslate"><span class="pre">repository.&lt;name&gt;.</span></code>. In this example,
-the descriptor specifies the information for the <code class="docutils literal notranslate"><span class="pre">apache-Mynewt-core</span></code>.</p>
+the descriptor specifies the information for the <code class="docutils literal notranslate"><span class="pre">apache-mynewt-core</span></code>.</p>
 <p>The fields within the descriptor have the following definitions:</p>
 <ul class="simple">
-<li><p><strong>type</strong> – The type of code storage the repo uses. The current
-version of <code class="docutils literal notranslate"><span class="pre">newt</span></code> only supports github. Future versions may support
-generic git or other code storage mechanisms.</p></li>
+<li><p><strong>type</strong> – The type of code storage the repo uses. <code class="docutils literal notranslate"><span class="pre">newt</span></code>
+supports the following types:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">github</span></code> – a repository hosted on GitHub (or a GitHub Enterprise
+server specified with the optional <code class="docutils literal notranslate"><span class="pre">server</span></code> field). The
+repository is identified by the <code class="docutils literal notranslate"><span class="pre">user</span></code> and <code class="docutils literal notranslate"><span class="pre">repo</span></code> fields.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">git</span></code> – a generic git repository identified by the <code class="docutils literal notranslate"><span class="pre">url</span></code>
+field.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">local</span></code> – a repository in a local directory identified by the
+<code class="docutils literal notranslate"><span class="pre">path</span></code> field.</p></li>
+</ul>
+</li>
 <li><p><strong>vers</strong> – The version of the repo to use for your project. A source
 code repository contains many versions of the source. This field is
 used to specify the one to use for this project. See the section on
@@ -393,19 +407,19 @@ elsewhere within the repo. See Below.</p></li>
 <li><p>Edit the <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> file and add a new repo descriptor. The
 previous section includes information on the field required in your
 repo descriptor.</p></li>
-<li><p>Edit the <code class="docutils literal notranslate"><span class="pre">project/yml</span></code> file and add a new line to the
+<li><p>Edit the <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> file and add a new line to the
 <code class="docutils literal notranslate"><span class="pre">project.repositories</span></code> variable with the name of the repo you are
 adding.</p></li>
 </ul>
 <p>An example of a <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> file with two repositories is shown
 below:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">project.name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;my_project&quot;</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">project.name</span><span class="p">:</span><span class="w"> </span><span class="s">"my_project"</span>
 
 <span class="nt">project.repositories</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-mynewt-core</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mynewt_arduino_zero</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_custom_repo</span>
 
-<span class="c1"># Use github&#39;s distribution mechanism for core ASF libraries.</span>
+<span class="c1"># Use github's distribution mechanism for core ASF libraries.</span>
 <span class="c1"># This provides mirroring automatically for us.</span>
 <span class="c1">#</span>
 <span class="nt">repository.apache-mynewt-core</span><span class="p">:</span>
@@ -414,12 +428,11 @@ below:</p>
 <span class="w">    </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache</span>
 <span class="w">    </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mynewt-core</span>
 
-<span class="c1"># a special repo to hold hardware specific stuff for arduino zero</span>
-<span class="nt">repository.mynewt_arduino_zero</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
-<span class="w">    </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1-latest</span>
-<span class="w">    </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">runtimeco</span>
-<span class="w">    </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mynewt_arduino_zero</span>
+<span class="c1"># an additional repo, e.g. holding packages for custom hardware</span>
+<span class="nt">repository.my_custom_repo</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git</span>
+<span class="w">    </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0-dev</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/my_user/my_custom_repo.git</span>
 </pre></div>
 </div>
 </section>
@@ -428,9 +441,10 @@ below:</p>
 <p>Mynewt repos are version-ed artifacts. They are stored in source control
 systems like github. The repo descriptor in your <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> file
 must specify the version of the repo you will accept into your project.</p>
-<p>For now, we are at the beginnings of Mynewt. For testing and evaluation
-please use <code class="docutils literal notranslate"><span class="pre">1-latest</span></code> in the <code class="docutils literal notranslate"><span class="pre">vers</span></code> field in your repo descriptor.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vers:1-latest
+<p>For most projects, use <code class="docutils literal notranslate"><span class="pre">1-latest</span></code> in the <code class="docutils literal notranslate"><span class="pre">vers</span></code> field of the
+<code class="docutils literal notranslate"><span class="pre">apache-mynewt-core</span></code> repo descriptor. This selects the latest release
+of Mynewt.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vers: 1-latest
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="create_repo.html"><span class="doc">Create a Repo</span></a> for a description of the versioning
@@ -450,25 +464,34 @@ branch and then use that to determine the actual branch required
 depending on the version specified in your <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> file. Special
 care should be taken to ensure that this file exists only in the master
 branch.</p>
-<p>Here is the <code class="docutils literal notranslate"><span class="pre">repository.yml</span></code> file from the apache-mynewt-core:</p>
+<p>Here is an excerpt of the <code class="docutils literal notranslate"><span class="pre">repository.yml</span></code> file from the
+apache-mynewt-core:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">repo.name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache-mynewt-core</span>
 <span class="nt">repo.versions</span><span class="p">:</span>
-<span class="w">    </span><span class="s">&quot;0.0.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;master&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.0.1&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;master&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.7.9&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_0_8_0_b2_tag&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.8.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_0_8_0_tag&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.9.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_0_9_0_tag&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.9.9&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_1_0_0_b1_tag&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.9.99&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_1_0_0_b2_tag&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.9.999&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_1_0_0_rc1_tag&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.0.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;mynewt_1_0_0_tag&quot;</span>
+<span class="w">    </span><span class="s">"0.0.0"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"master"</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="s">"1.15.0"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"mynewt_1_15_0_tag"</span>
+<span class="w">    </span><span class="s">"1.16.0"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"mynewt_1_16_0_tag"</span>
 
-<span class="w">    </span><span class="s">&quot;0-latest&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;1.0.0&quot;</span><span class="w">    </span><span class="c1"># 1.0.0</span>
-<span class="w">    </span><span class="s">&quot;0-dev&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;0.0.0&quot;</span><span class="w">       </span><span class="c1"># master</span>
+<span class="w">    </span><span class="s">"0-latest"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1.16.0"</span>
+<span class="w">    </span><span class="s">"1-latest"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1.16.0"</span>
+<span class="w">    </span><span class="s">"0-dev"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"0.0.0"</span><span class="w">       </span><span class="c1"># master</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="s">"1.16-latest"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1.16.0"</span>
 
-<span class="w">    </span><span class="s">&quot;0.8-latest&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;0.8.0&quot;</span>
-<span class="w">    </span><span class="s">&quot;0.9-latest&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;0.9.0&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.0-latest&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;1.0.0&quot;</span><span class="w">  </span><span class="c1"># 1.0.0</span>
+<span class="nt">repo.newt_compatibility</span><span class="p">:</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+
+<span class="nt">repo.deps</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">apache-mynewt-nimble</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
+<span class="w">        </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache</span>
+<span class="w">        </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mynewt-nimble</span>
+<span class="w">        </span><span class="nt">vers</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">master</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0-dev</span>
+<span class="w">            </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">            </span><span class="nt">mynewt_1_16_0_tag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.11.0</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 </pre></div>
 </div>
 <p>It contains the following:</p>
@@ -479,7 +502,26 @@ in your <code class="docutils literal notranslate"><span class="pre">project.yml
 project.</p></li>
 <li><p><strong>repo.versions</strong> A description of what versions to give the user
 depending on the settings in their <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> file.</p></li>
+<li><p><strong>repo.newt_compatibility</strong> (optional) Which versions of <code class="docutils literal notranslate"><span class="pre">newt</span></code> are
+compatible with each version of the repo. <code class="docutils literal notranslate"><span class="pre">newt</span></code> warns or fails if
+it is not compatible with the repo version being used.</p></li>
+<li><p><strong>repo.deps</strong> (optional) Other repos this repo depends on. For each
+branch or tag of this repo the version of the dependency to use is
+specified. <code class="docutils literal notranslate"><span class="pre">newt</span></code> automatically downloads these dependencies; for
+example <code class="docutils literal notranslate"><span class="pre">apache-mynewt-core</span></code> pulls in <code class="docutils literal notranslate"><span class="pre">apache-mynewt-nimble</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mcuboot</span></code>. Releases up to 1.15.0 also pull in
+<code class="docutils literal notranslate"><span class="pre">apache-mynewt-mcumgr</span></code>; since 1.16.0 the mcumgr code is part of
+apache-mynewt-core (<code class="docutils literal notranslate"><span class="pre">mgmt/mcumgr</span></code>).</p></li>
 </ul>
+<p>In addition to <code class="docutils literal notranslate"><span class="pre">repo.deps</span></code>, a package can declare an external
+repository with a <code class="docutils literal notranslate"><span class="pre">repository.&lt;name&gt;</span></code> entry in its <code class="docutils literal notranslate"><span class="pre">pkg.yml</span></code> file.
+apache-mynewt-core uses this to pull in vendor SDKs and third-party
+libraries, for example <code class="docutils literal notranslate"><span class="pre">arm-CMSIS_5</span></code>, <code class="docutils literal notranslate"><span class="pre">nordic-nrfx</span></code>, the STM32
+<code class="docutils literal notranslate"><span class="pre">stm-cmsis_device_*</span></code> and <code class="docutils literal notranslate"><span class="pre">stm-stm32*_hal_driver</span></code> repos, <code class="docutils literal notranslate"><span class="pre">lwip</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mbedtls</span></code> and <code class="docutils literal notranslate"><span class="pre">tinyusb</span></code>. These repos are also placed in the <code class="docutils literal notranslate"><span class="pre">repos</span></code>
+directory by <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">upgrade</span></code>. The optional <code class="docutils literal notranslate"><span class="pre">project.repositories.allowed</span></code>
+and <code class="docutils literal notranslate"><span class="pre">project.repositories.ignored</span></code> lists in <code class="docutils literal notranslate"><span class="pre">project.yml</span></code> let you
+control which of these external repos are downloaded.</p>
 </section>
 <section id="repo-version">
 <h2>Repo Version<a class="headerlink" href="#repo-version" title="Link to this heading">¶</a></h2>
@@ -512,6 +554,8 @@ the version number and stability value. For example:</p>
 number 1.2</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">1.2-dev</span></code> – The development version from 1.2</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">1.1.1</span></code> – a specific version 1.1.1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;commit&gt;-commit</span></code> – a specific git commit hash, tag or branch, e.g.
+<code class="docutils literal notranslate"><span class="pre">mynewt_1_16_0_tag-commit</span></code></p></li>
 </ul>
 <p>You cannot specify a stability string with a fully numbered version,
 e.g.</p>
@@ -527,18 +571,18 @@ request into a git branch to fetch for your project.</p>
 repository. For example, let’s say in a fictitious repository the
 following are defined.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">repo.versions</span><span class="p">:</span>
-<span class="w">    </span><span class="s">&quot;0.8.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_0_8_0&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.0.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_1_0_0&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.0.2&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_1_0_2&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.1.1&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_1_1_0&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.1.2&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_1_1_2&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.2.0&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_1_2_0&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.2.1&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;xxx_branch_1_2_1&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.2-dev&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;1.2.1&quot;</span>
-<span class="w">    </span><span class="s">&quot;1-dev&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;1.2-dev&quot;</span>
-<span class="w">    </span><span class="s">&quot;1.2-stable&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;1.2.0&quot;</span>
-<span class="w">    </span><span class="s">&quot;0-latest&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;0.8.0&quot;</span>
-<span class="w">    </span><span class="s">&quot;1-latest&quot;</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">&quot;1-dev&quot;</span>
+<span class="w">    </span><span class="s">"0.8.0"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_0_8_0"</span>
+<span class="w">    </span><span class="s">"1.0.0"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_1_0_0"</span>
+<span class="w">    </span><span class="s">"1.0.2"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_1_0_2"</span>
+<span class="w">    </span><span class="s">"1.1.1"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_1_1_0"</span>
+<span class="w">    </span><span class="s">"1.1.2"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_1_1_2"</span>
+<span class="w">    </span><span class="s">"1.2.0"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_1_2_0"</span>
+<span class="w">    </span><span class="s">"1.2.1"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"xxx_branch_1_2_1"</span>
+<span class="w">    </span><span class="s">"1.2-dev"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1.2.1"</span>
+<span class="w">    </span><span class="s">"1-dev"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1.2-dev"</span>
+<span class="w">    </span><span class="s">"1.2-stable"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1.2.0"</span>
+<span class="w">    </span><span class="s">"0-latest"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"0.8.0"</span>
+<span class="w">    </span><span class="s">"1-latest"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"1-dev"</span>
 <span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">....</span>
 </pre></div>
 </div>
@@ -553,9 +597,8 @@ the version and will fail to fetch the repo into your project.</p>
 <section id="how-to-find-out-what-repos-are-available-for-mynewt-components">
 <h2>How to find out what Repos are available for Mynewt components<a class="headerlink" href="#how-to-find-out-what-repos-are-available-for-mynewt-components" title="Link to this heading">¶</a></h2>
 <p>Currently, there is no <code class="docutils literal notranslate"><span class="pre">newt</span></code> command to locate/search Mynewt package
-repositories. However, since the <code class="docutils literal notranslate"><span class="pre">newt</span></code> tool supports only github,
-searching github by keyword is a satisfactory option until a search tool
-is created.</p>
+repositories. Since most Mynewt repositories are hosted on GitHub,
+searching GitHub by keyword is a satisfactory option.</p>
 <p>When searching Github, recall that a Mynewt repository must have a
 <code class="docutils literal notranslate"><span class="pre">repository.yml</span></code> file in its root directory. If you don’t see that
 file, it’s not a Mynewt repository and can’t be included in your project

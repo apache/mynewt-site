@@ -28,59 +28,63 @@ project directory.
 Create A Test Package
 ---------------------
 
-Typically, a library has only one test package. The convention is name
-the test package by appending ``/test`` to the host library name. For
-example, the test package for ``encoding/json`` is
-``encoding/json/test``. The directory structure of the json package is
-shown below:
+Typically, a library has only one test package. The convention is to
+name the test package by appending ``/selftest`` to the host library
+name. For example, the test package for ``encoding/json`` is
+``encoding/json/selftest``. The directory structure of the json package
+is shown below:
 
 .. code-block:: console
 
     encoding/json
-    ├── include
-    │   └── json
-    │       └── json.h
-    ├── pkg.yml
-    ├── src
-    │   ├── json_decode.c
-    │   └── json_encode.c
-    └── test
-        ├── pkg.yml
-        └── src
-            ├── test_json.c
-            ├── test_json.h
-            ├── test_json_utils.c
-            └── testcases
-                ├── json_simple_decode.c
-                └── json_simple_encode.c
+    |-- include
+    |   `-- json
+    |       `-- json.h
+    |-- pkg.yml
+    |-- src
+    |   |-- json_decode.c
+    |   `-- json_encode.c
+    `-- selftest
+        |-- include
+        |   `-- json_test
+        |       `-- json_test.h
+        |-- pkg.yml
+        `-- src
+            |-- test_json.c
+            |-- test_json_priv.h
+            |-- test_json_utils.c
+            `-- testcases
+                |-- json_decode_errors.c
+                |-- json_simple_decode.c
+                `-- json_simple_encode.c
 
-The top-level ``test`` directory contains the json test package. To
-create a test package for the datetime package, we need to create a
-similar package called ``time/datetime/test``.
+The ``selftest`` directory contains the json test package. To create a
+test package for the datetime package, we need to create a similar
+package called ``time/datetime/selftest``.
 
 .. code-block:: console
 
-    $ newt pkg new time/datetime/test -t unittest
-    Download package template for package type pkg.
-    Package successfuly installed into /home/me/mynewt-core/time/datetime/test.
+    $ newt pkg new time/datetime/selftest -t unittest
+    Download package template for package type unittest.
+    Package successfuly installed into /home/me/mynewt-core/time/datetime/selftest.
 
 We now have a test package inside ``time/datetime``:
 
 .. code-block:: console
 
     time/datetime
-    ├── include
-    │   └── datetime
-    │       └── datetime.h
-    ├── pkg.yml
-    ├── src
-    │   └── datetime.c
-    └── test
-        ├── README.md
-        ├── pkg.yml
-        ├── src
-        │   └── main.c
-        └── syscfg.yml
+    |-- include
+    |   `-- datetime
+    |       `-- datetime.h
+    |-- pkg.yml
+    |-- src
+    |   `-- datetime.c
+    `-- selftest
+        |-- README.md
+        |-- pkg.yml
+        |-- src
+        |   `-- main.c
+        `-- syscfg.yml
 
 There is one modification we need to make to the new package before we
 can start writing unit test code. A test package needs access to the
@@ -90,19 +94,18 @@ code it will be testing, so we need to add a dependency on
 .. code-block:: console
    :emphasize-lines: 10
 
-    pkg.name: "time/datetime/test"
+    pkg.name: "time/datetime/selftest"
     pkg.type: unittest
-    pkg.description: "Description of your package"
+    pkg.description: "Description of your unit test package"
     pkg.author: "You <you@you.org>"
     pkg.homepage: "http://your-url.org/"
     pkg.keywords:
 
     pkg.deps:
-        - '@apache-mynewt-core/test/testutil'
-        - '@apache-mynewt-core/time/datetime'
-
-    pkg.deps.SELFTEST:
-        - '@apache-mynewt-core/sys/console/stub'
+        - "@apache-mynewt-core/test/testutil"
+        - "@apache-mynewt-core/time/datetime"
+        - "@apache-mynewt-core/sys/console/stub"
+        - "@apache-mynewt-core/sys/log/stub"
 
 While we have the ``pkg.yml`` file open, let's take a look at what newt
 filled in automatically:
@@ -113,15 +116,18 @@ filled in automatically:
 -  A test package always depends on
    ``@apache-mynewt-core/test/testutil``. The testutil library provides
    the tools necessary for verifying package behavior,
--  The ``SELFTEST`` suffix indicates that a setting should only be
-   applied when the ``newt test`` command is used.
+-  The template also adds dependencies on ``sys/console/stub`` and
+   ``sys/log/stub``.
 
-Regarding the conditional dependency on ``sys/console/stub``, the
-datetime package requires some form of console to function. In a regular
-application, the console dependency would be supplied by a higher order
-package. Because ``newt test`` runs the test package without an
-application present, the test package needs to supply all unresolved
-dependencies itself when run in self-test mode.
+Regarding the dependencies on ``sys/console/stub`` and ``sys/log/stub``,
+the packages under test require some form of console and log to
+function. In a regular application, these dependencies would be
+supplied by a higher order package. Because ``newt test`` runs the test
+package without an application present, the test package needs to
+supply all unresolved dependencies itself. If a dependency should only
+be pulled in when the package is built by ``newt test``, you can put it
+in a ``pkg.deps.SELFTEST`` section instead; the ``SELFTEST`` setting is
+only enabled when the ``newt test`` command is used.
 
 Create Your Test Suite Code
 ---------------------------
@@ -134,26 +140,21 @@ Our ``main.c`` file now looks like this:
 
 .. code-block:: c
 
-    #include "sysinit/sysinit.h"
+    #include "os/mynewt.h"
     #include "testutil/testutil.h"
 
     TEST_SUITE(test_datetime_suite) {
         /* Empty for now; add test cases later. */
     }
 
-    #if MYNEWT_VAL(SELFTEST)
     int
     main(int argc, char **argv)
     {
-        /* Initialize all packages. */
-        sysinit();
-
         test_datetime_suite();
 
         /* Indicate whether all test cases passed. */
         return tu_any_failed;
     }
-    #endif
 
 Try It Out
 ----------
@@ -165,8 +166,8 @@ passing result when we run ``newt test``:
 
     $ newt test time/datetime
     <build output>
-    Executing test: /home/me/mynewt-core/bin/targets/unittest/time_datetime_test/app/time/datetime/test/time_datetime_test.elf
-    Passed tests: [time/datetime/test]
+    Executing test: /home/me/mynewt-core/bin/targets/unittest/time_datetime_selftest/app/time/datetime/selftest/time_datetime_selftest.elf
+    Passed tests: [time/datetime/selftest]
     All tests passed
 
 Create a Test
@@ -206,17 +207,18 @@ like this:
 
 .. code-block:: c
 
-    #include "sysinit/sysinit.h"
+    #include "os/mynewt.h"
     #include "testutil/testutil.h"
-    #include "os/os_time.h"
     #include "datetime/datetime.h"
+
+    TEST_CASE_DECL(test_datetime_parse_simple);
 
     TEST_SUITE(test_datetime_suite)
     {
         test_datetime_parse_simple();
     }
 
-    TEST_CASE(test_datetime_parse_simple)
+    TEST_CASE_SELF(test_datetime_parse_simple)
     {
         struct os_timezone tz;
         struct os_timeval tv;
@@ -259,22 +261,29 @@ like this:
         TEST_ASSERT(rc != 0);
     }
 
-    #if MYNEWT_VAL(SELFTEST)
     int
     main(int argc, char **argv)
     {
-        /* Initialize all packages. */
-        sysinit();
-
         test_datetime_suite();
 
         /* Indicate whether all test cases passed. */
         return tu_any_failed;
     }
-    #endif
 
 Take a few minutes to review the above code. Then keep reading for some
 specifics.
+
+Defining Test Cases
+~~~~~~~~~~~~~~~~~~~
+
+Test cases run by ``newt test`` are defined with the ``TEST_CASE_SELF``
+macro. A test case defined this way calls ``sysinit()`` before the test
+body runs, so every test case starts with freshly initialized packages
+and ``main()`` does not need to initialize the system itself. Test cases
+that need the OS scheduler can use ``TEST_CASE_TASK`` instead, which runs
+the test body in a temporary task. The ``TEST_CASE_DECL`` macro declares
+a test case so that it can be called from a test suite defined before
+the test case (or in a different C file).
 
 Asserting
 ~~~~~~~~~
@@ -306,49 +315,27 @@ The above example is small and self contained, so it is reasonable to
 put everything in a single C file. A typical package will need a lot
 more test code, and it helps to follow some conventions to maintain
 organization. Let's take a look at a more realistic example. Here is the
-directory structure of the ``fs/nffs/test`` package:
+directory structure of the ``fs/nffs/selftest`` package:
 
 .. code-block:: console
 
-    fs/nffs/test
-    ├── pkg.yml
-    └── src
-        ├── nffs_test.c
-        ├── nffs_test.h
-        ├── nffs_test_debug.c
-        ├── nffs_test_priv.h
-        ├── nffs_test_system_01.c
-        ├── nffs_test_utils.c
-        ├── nffs_test_utils.h
-        └── testcases
-            ├── append_test.c
-            ├── cache_large_file_test.c
-            ├── corrupt_block_test.c
-            ├── corrupt_scratch_test.c
-            ├── gc_on_oom_test.c
-            ├── gc_test.c
-            ├── incomplete_block_test.c
-            ├── large_system_test.c
-            ├── large_unlink_test.c
-            ├── large_write_test.c
-            ├── long_filename_test.c
-            ├── lost_found_test.c
-            ├── many_children_test.c
-            ├── mkdir_test.c
-            ├── open_test.c
-            ├── overwrite_many_test.c
-            ├── overwrite_one_test.c
-            ├── overwrite_three_test.c
-            ├── overwrite_two_test.c
-            ├── read_test.c
-            ├── readdir_test.c
-            ├── rename_test.c
-            ├── split_file_test.c
-            ├── truncate_test.c
-            ├── unlink_test.c
-            └── wear_level_test.c
+    fs/nffs/selftest
+    |-- pkg.yml
+    `-- src
+        |-- nffs_test.c
+        |-- nffs_test.h
+        |-- nffs_test_debug.c
+        |-- nffs_test_priv.h
+        |-- nffs_test_system_01.c
+        |-- nffs_test_utils.c
+        |-- nffs_test_utils.h
+        `-- testcases
+            |-- append_test.c
+            |-- cache_large_file_test.c
+            |-- ...
+            `-- wear_level_test.c
 
-The ``fs/nffs/test`` package follows these conventions:
+The ``fs/nffs/selftest`` package follows these conventions:
 
 1. A maximum of one test case per C file.
 2. Each test case file goes in the ``testcases`` subdirectory.

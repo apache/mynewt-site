@@ -76,7 +76,7 @@ that gets called when sync takes place:
     }
     
     int 
-    main(int argc, char \*\*argv) 
+    main(int argc, char **argv)
     {
         sysinit();
     
@@ -125,7 +125,7 @@ identifying information, and they are expected to change frequently.
     }
     
     static void
-    ble_app_advertise();
+    ble_app_advertise(void)
     { }
     
     static void
@@ -159,7 +159,7 @@ for configuring iBeacon advertisement data:
 
 If you follow the API link, you'll see that this function takes four
 parameters: a 128-bit UUID, a major version,a minor version, and a RSSI value. This
-corresponds with the iBeacon specification, as these three items are the
+corresponds with the iBeacon specification, as these items are the
 primary components in an iBeacon advertisement.
 
 For now, we'll advertise the following:

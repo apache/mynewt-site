@@ -67,7 +67,9 @@
         </div>
         <div class="news-cell">
             <div class="well">
-                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.15.0, Apache NimBLE 1.10.0 </a> released July 21, 2026)
+                
+                <h4>Latest News:</h4> <a href="/download">Apache Mynewt 1.16.0, Apache NimBLE 1.11.0 </a> released (December 21, 2026)
+                
             </div>
         </div>
     </div>
@@ -170,6 +172,9 @@
   </option>
   <option value="/master" selected="selected" >
     Version: master
+  </option>
+  <option value="/v1_16_0" >
+    Version: 1.16.0
   </option>
   <option value="/v1_15_0" >
     Version: 1.15.0
@@ -349,8 +354,7 @@ your home directory.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/dev
 <span class="gp">$ </span>newt<span class="w"> </span>new<span class="w"> </span>myproj
 <span class="go">Downloading project skeleton from apache/mynewt-blinky...</span>
-<span class="go">Downloading repository mynewt-blinky (commit: master) ...</span>
-<span class="go">Installing skeleton in myproj...</span>
+<span class="go">Installing skeleton in myproj (commit: master)</span>
 <span class="go">Project myproj successfully created.</span>
 </pre></div>
 </div>
@@ -365,23 +369,23 @@ install on Mac OS, <code class="docutils literal notranslate"><span class="pre">
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>myproj
 <span class="gp">$ </span>tree
 <span class="go">.</span>
-<span class="go">├── DISCLAIMER</span>
-<span class="go">├── LICENSE</span>
-<span class="go">├── NOTICE</span>
-<span class="go">├── README.md</span>
-<span class="go">├── apps</span>
-<span class="go">│   └── blinky</span>
-<span class="go">│       ├── pkg.yml</span>
-<span class="go">│       └── src</span>
-<span class="go">│           └── main.c</span>
-<span class="go">├── project.yml</span>
-<span class="go">└── targets</span>
-<span class="go">    ├── my_blinky_sim</span>
-<span class="go">    │   ├── pkg.yml</span>
-<span class="go">    │   └── target.yml</span>
-<span class="go">    └── unittest</span>
-<span class="go">        ├── pkg.yml</span>
-<span class="go">        └── target.yml</span>
+<span class="go">|-- LICENSE</span>
+<span class="go">|-- NOTICE</span>
+<span class="go">|-- README.md</span>
+<span class="go">|-- apps</span>
+<span class="go">|   `-- blinky</span>
+<span class="go">|       |-- pkg.yml</span>
+<span class="go">|       |-- src</span>
+<span class="go">|       |   `-- main.c</span>
+<span class="go">|       `-- syscfg.yml</span>
+<span class="go">|-- project.yml</span>
+<span class="go">`-- targets</span>
+<span class="go">    |-- my_blinky_sim</span>
+<span class="go">    |   |-- pkg.yml</span>
+<span class="go">    |   `-- target.yml</span>
+<span class="go">    `-- unittest</span>
+<span class="go">        |-- pkg.yml</span>
+<span class="go">        `-- target.yml</span>
 
 <span class="go">6 directories, 11 files</span>
 </pre></div>
@@ -409,185 +413,231 @@ the template for <code class="docutils literal notranslate"><span class="pre">ma
 <section id="fetching-the-mynewt-source-repository-and-dependencies">
 <h3><a class="toc-backref" href="#id4" role="doc-backlink">Fetching the Mynewt Source Repository and Dependencies</a><a class="headerlink" href="#fetching-the-mynewt-source-repository-and-dependencies" title="Link to this heading">¶</a></h3>
 <p>By default, Mynewt projects rely on a single repository:
-<strong>apache-mynewt-core</strong> and uses the source in the master branch. If you
-need to use a different branch, you need to change the <code class="docutils literal notranslate"><span class="pre">vers</span></code> value in
-the project.yml file:</p>
+<strong>apache-mynewt-core</strong>. The <code class="docutils literal notranslate"><span class="pre">vers</span></code> value in the project.yml file selects
+which version of the repository is used. A project skeleton downloaded for
+a release points at that release, for example:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">repository.apache-mynewt-core</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
-<span class="hll"><span class="w">    </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1-latest</span>
+<span class="hll"><span class="w">    </span><span class="nt">vers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.16.0</span>
 </span><span class="w">    </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache</span>
 <span class="w">    </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mynewt-core</span>
 </pre></div>
 </div>
-<p>Changing vers to 0-dev will put you on the latest master branch. <strong>This
-branch may not be stable and you may encounter bugs or other problems.</strong></p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">vers</span></code> to <code class="docutils literal notranslate"><span class="pre">1-latest</span></code> to always use the latest 1.x release.
+Setting it to <code class="docutils literal notranslate"><span class="pre">0.0.0</span></code> (or its alias <code class="docutils literal notranslate"><span class="pre">0-dev</span></code>) will put you on the latest
+master branch. <strong>This branch may not be stable and you may encounter bugs
+or other problems.</strong></p>
+<p>The other repositories that apache-mynewt-core depends on (such as
+apache-mynewt-nimble, mcuboot and vendor SDKs) are downloaded
+automatically. The <code class="docutils literal notranslate"><span class="pre">project.repositories.allowed</span></code> and
+<code class="docutils literal notranslate"><span class="pre">project.repositories.ignored</span></code> lists in project.yml can be used to limit
+which of these dependencies are downloaded, e.g. to skip SDKs for MCUs you
+do not use.</p>
 <p>Run the <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">upgrade</span></code> command, from your project base directory
 (myproj), to fetch the source repository and dependencies.</p>
 <p><strong>Note:</strong> It may take a while to download the apache-mynewt-core
 repository. Use the <em>-v</em> (verbose) option to see the installation
 progress.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>upgrade
-<span class="go">Downloading repository mynewt-core (commit: master) ...</span>
-<span class="go">Downloading repository mynewt-mcumgr (commit: master) ...</span>
-<span class="go">Downloading repository mynewt-nimble (commit: master) ...</span>
-<span class="go">Downloading repository mcuboot (commit: master) from ...</span>
-<span class="go">Making the following changes to the project:</span>
-<span class="go">apache-mynewt-core successfully upgraded to version 1.7.0</span>
-<span class="go">apache-mynewt-nimble successfully upgraded to version 1.2.0</span>
-<span class="go">mcuboot successfully upgraded to version 1.3.1</span>
+<span class="go">Upgrading apache-mynewt-core to version 1.16.0</span>
+<span class="go">Upgrading apache-mynewt-nimble to version 1.11.0</span>
+<span class="go">Upgrading mcuboot to version 2.5.0</span>
 </pre></div>
 </div>
 <p>View the core of the Apache Mynewt OS that is downloaded into your local
 directory.</p>
-<p>(The actual output will depend on what is in the latest ‘master’ branch)</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>repos/apache-mynewt-core/
-<span class="go">├── apps</span>
-<span class="go">│   ├── bleprph_oic</span>
-<span class="go">│   ├── blesplit</span>
-<span class="go">│   ├── bleuart</span>
-<span class="go">│   ├── bsncent</span>
-<span class="go">│   ├── bsnprph</span>
-<span class="go">│   ├── bus_test</span>
-<span class="go">│   ├── coremark</span>
-<span class="go">│   ├── crypto_test</span>
-<span class="go">│   ├── ffs2native</span>
-<span class="go">│   ├── flash_loader</span>
-<span class="go">│   ├── iptest</span>
-<span class="go">│   ├── lora_app_shell</span>
-<span class="go">│   ├── loraping</span>
-<span class="go">│   ├── lorashell</span>
-<span class="go">│   ├── metrics</span>
-<span class="go">│   ├── ocf_sample</span>
-<span class="go">│   ├── pwm_test</span>
-<span class="go">│   ├── sensors_test</span>
-<span class="go">│   ├── slinky</span>
-<span class="go">│   ├── slinky_oic</span>
-<span class="go">│   ├── spitest</span>
-<span class="go">│   ├── splitty</span>
-<span class="go">│   ├── testbench</span>
-<span class="go">│   ├── timtest</span>
-<span class="go">│   └── trng_test</span>
-<span class="go">├── boot</span>
-<span class="go">│   ├── split</span>
-<span class="go">│   └── split_app</span>
-<span class="go">├── CODING_STANDARDS.md</span>
-<span class="go">├── compiler</span>
-<span class="go">│   ├── arc</span>
-<span class="go">│   ├── arm-none-eabi-m0</span>
-<span class="go">│   ├── arm-none-eabi-m3</span>
-<span class="go">│   ├── arm-none-eabi-m33</span>
-<span class="go">│   ├── arm-none-eabi-m4</span>
-<span class="go">│   ├── arm-none-eabi-m7</span>
-<span class="go">│   ├── gdbmacros</span>
-<span class="go">│   ├── mips</span>
-<span class="go">│   ├── riscv64</span>
-<span class="go">│   ├── sim</span>
-<span class="go">│   ├── sim-armv7</span>
-<span class="go">│   ├── sim-mips</span>
-<span class="go">│   └── xc32</span>
-<span class="go">├── crypto</span>
-<span class="go">│   ├── mbedtls</span>
-<span class="go">│   └── tinycrypt</span>
-<span class="go">├── docs</span>
-<span class="go">│   ├── conf.py</span>
-<span class="go">│   ├── doxygen.xml</span>
-<span class="go">│   ├── index.rst</span>
-<span class="go">│   ├── Makefile</span>
-<span class="go">│   ├── os</span>
-<span class="go">│   └── README.rst</span>
-<span class="go">├── encoding</span>
-<span class="go">│   ├── base64</span>
-<span class="go">│   ├── cborattr</span>
-<span class="go">│   ├── json</span>
-<span class="go">│   └── tinycbor</span>
-<span class="go">├── fs</span>
-<span class="go">│   ├── disk</span>
-<span class="go">│   ├── fatfs</span>
-<span class="go">│   ├── fcb</span>
-<span class="go">│   ├── fcb2</span>
-<span class="go">│   ├── fs</span>
-<span class="go">│   └── nffs</span>
-<span class="go">├── hw</span>
-<span class="go">│   ├── battery</span>
-<span class="go">│   ├── bsp</span>
-<span class="go">│   ├── bus</span>
-<span class="go">│   ├── charge-control</span>
-<span class="go">│   ├── cmsis-core</span>
-<span class="go">│   ├── drivers</span>
-<span class="go">│   ├── hal</span>
-<span class="go">│   ├── mcu</span>
-<span class="go">│   ├── mips-hal</span>
-<span class="go">│   ├── scripts</span>
-<span class="go">│   ├── sensor</span>
-<span class="go">│   └── util</span>
-<span class="go">├── kernel</span>
-<span class="go">│   ├── os</span>
-<span class="go">│   └── sim</span>
-<span class="go">├── libc</span>
-<span class="go">│   └── baselibc</span>
-<span class="go">├── LICENSE</span>
-<span class="go">├── mgmt</span>
-<span class="go">│   ├── imgmgr</span>
-<span class="go">│   ├── mgmt</span>
-<span class="go">│   ├── newtmgr</span>
-<span class="go">│   └── oicmgr</span>
-<span class="go">├── net</span>
-<span class="go">│   ├── ip</span>
-<span class="go">│   ├── lora</span>
-<span class="go">│   ├── mqtt</span>
-<span class="go">│   ├── oic</span>
-<span class="go">│   └── wifi</span>
-<span class="go">├── NOTICE</span>
-<span class="go">├── project.yml</span>
-<span class="go">├── README.md</span>
-<span class="go">├── RELEASE_NOTES.md</span>
-<span class="go">├── repository.yml</span>
-<span class="go">├── sys</span>
-<span class="go">│   ├── config</span>
-<span class="go">│   ├── console</span>
-<span class="go">│   ├── coredump</span>
-<span class="go">│   ├── defs</span>
-<span class="go">│   ├── fault</span>
-<span class="go">│   ├── flash_map</span>
-<span class="go">│   ├── id</span>
-<span class="go">│   ├── log</span>
-<span class="go">│   ├── metrics</span>
-<span class="go">│   ├── mfg</span>
-<span class="go">│   ├── reboot</span>
-<span class="go">│   ├── shell</span>
-<span class="go">│   ├── stats</span>
-<span class="go">│   ├── sys</span>
-<span class="go">│   ├── sysdown</span>
-<span class="go">│   ├── sysinit</span>
-<span class="go">│   └── sysview</span>
-<span class="go">├── targets</span>
-<span class="go">│   └── unittest</span>
-<span class="go">├── test</span>
-<span class="go">│   ├── crash_test</span>
-<span class="go">│   ├── flash_test</span>
-<span class="go">│   ├── i2c_scan</span>
-<span class="go">│   ├── runtest</span>
-<span class="go">│   ├── spiflash_stress_test</span>
-<span class="go">│   └── testutil</span>
-<span class="go">├── time</span>
-<span class="go">│   ├── datetime</span>
-<span class="go">│   ├── timepersist</span>
-<span class="go">│   └── timesched</span>
-<span class="go">├── uncrustify.cfg</span>
-<span class="go">├── util</span>
-<span class="go">│   ├── cbmem</span>
-<span class="go">│   ├── cmdarg</span>
-<span class="go">│   ├── crc</span>
-<span class="go">│   ├── debounce</span>
-<span class="go">│   ├── easing</span>
-<span class="go">│   ├── mem</span>
-<span class="go">│   ├── parse</span>
-<span class="go">│   ├── rwlock</span>
-<span class="go">│   ├── streamer</span>
-<span class="go">│   └── taskpool</span>
-<span class="go">└── version.yml</span>
+<p>(The actual output depends on the version you upgraded to; the listing
+below is from release 1.16.0)</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tree<span class="w"> </span>-L<span class="w"> </span><span class="m">2</span><span class="w"> </span>repos/apache-mynewt-core/
+<span class="go">repos/apache-mynewt-core/</span>
+<span class="go">|-- AGENTS.md</span>
+<span class="go">|-- CODING_STANDARDS.md</span>
+<span class="go">|-- Doxyfile</span>
+<span class="go">|-- LICENSE</span>
+<span class="go">|-- NOTICE</span>
+<span class="go">|-- README.md</span>
+<span class="go">|-- RELEASE_NOTES.md</span>
+<span class="go">|-- SECURITY.md</span>
+<span class="go">|-- THREAT_MODEL.md</span>
+<span class="go">|-- apps</span>
+<span class="go">|   |-- bleprph_oic</span>
+<span class="go">|   |-- blesplit</span>
+<span class="go">|   |-- bleuart</span>
+<span class="go">|   |-- blues-wireless</span>
+<span class="go">|   |-- bsncent</span>
+<span class="go">|   |-- bsnprph</span>
+<span class="go">|   |-- bus_test</span>
+<span class="go">|   |-- buzzer</span>
+<span class="go">|   |-- coremark</span>
+<span class="go">|   |-- crypto_test</span>
+<span class="go">|   |-- eventq_task</span>
+<span class="go">|   |-- ffs2native</span>
+<span class="go">|   |-- flash_loader</span>
+<span class="go">|   |-- fs_test</span>
+<span class="go">|   |-- hash_test</span>
+<span class="go">|   |-- iptest</span>
+<span class="go">|   |-- lora_app_shell</span>
+<span class="go">|   |-- loraping</span>
+<span class="go">|   |-- lorashell</span>
+<span class="go">|   |-- lvgl_demo</span>
+<span class="go">|   |-- metrics</span>
+<span class="go">|   |-- mqtt_sample</span>
+<span class="go">|   |-- nanopb_simple_spi</span>
+<span class="go">|   |-- ocf_sample</span>
+<span class="go">|   |-- omp_svr</span>
+<span class="go">|   |-- osdp_sample</span>
+<span class="go">|   |-- pwm_test</span>
+<span class="go">|   |-- rust_blinky</span>
+<span class="go">|   |-- sensors_test</span>
+<span class="go">|   |-- slinky</span>
+<span class="go">|   |-- slinky_oic</span>
+<span class="go">|   |-- smp_svr</span>
+<span class="go">|   |-- spitest</span>
+<span class="go">|   |-- splitty</span>
+<span class="go">|   |-- testbench</span>
+<span class="go">|   |-- timtest</span>
+<span class="go">|   |-- trng_test</span>
+<span class="go">|   |-- usb_headset</span>
+<span class="go">|   `-- usb_net</span>
+<span class="go">|-- boot</span>
+<span class="go">|   |-- split</span>
+<span class="go">|   |-- split_app</span>
+<span class="go">|   |-- startup</span>
+<span class="go">|   `-- stub</span>
+<span class="go">|-- compiler</span>
+<span class="go">|   |-- arm-none-eabi-m0</span>
+<span class="go">|   |-- arm-none-eabi-m3</span>
+<span class="go">|   |-- arm-none-eabi-m33</span>
+<span class="go">|   |-- arm-none-eabi-m4</span>
+<span class="go">|   |-- arm-none-eabi-m7</span>
+<span class="go">|   |-- gdbmacros</span>
+<span class="go">|   |-- riscv-none-embed</span>
+<span class="go">|   |-- riscv64-unknown-elf</span>
+<span class="go">|   |-- sim</span>
+<span class="go">|   |-- sim-armv7</span>
+<span class="go">|   `-- xc32</span>
+<span class="go">|-- crypto</span>
+<span class="go">|   `-- mbedtls</span>
+<span class="go">|-- docs</span>
+<span class="go">|   |-- Makefile</span>
+<span class="go">|   |-- README.rst</span>
+<span class="go">|   |-- conf.py</span>
+<span class="go">|   |-- doxygen.xml</span>
+<span class="go">|   |-- index.rst</span>
+<span class="go">|   `-- os</span>
+<span class="go">|-- encoding</span>
+<span class="go">|   |-- base62</span>
+<span class="go">|   |-- base64</span>
+<span class="go">|   |-- cborattr</span>
+<span class="go">|   |-- json</span>
+<span class="go">|   |-- nanopb</span>
+<span class="go">|   `-- tinycbor</span>
+<span class="go">|-- fs</span>
+<span class="go">|   |-- disk</span>
+<span class="go">|   |-- fatfs</span>
+<span class="go">|   |-- fcb</span>
+<span class="go">|   |-- fcb2</span>
+<span class="go">|   |-- fs</span>
+<span class="go">|   |-- littlefs</span>
+<span class="go">|   `-- nffs</span>
+<span class="go">|-- hw</span>
+<span class="go">|   |-- battery</span>
+<span class="go">|   |-- bsp</span>
+<span class="go">|   |-- bus</span>
+<span class="go">|   |-- charge-control</span>
+<span class="go">|   |-- cmsis-core</span>
+<span class="go">|   |-- drivers</span>
+<span class="go">|   |-- hal</span>
+<span class="go">|   |-- mcu</span>
+<span class="go">|   |-- scripts</span>
+<span class="go">|   |-- sensor</span>
+<span class="go">|   |-- usb</span>
+<span class="go">|   `-- util</span>
+<span class="go">|-- kernel</span>
+<span class="go">|   |-- os</span>
+<span class="go">|   `-- sim</span>
+<span class="go">|-- libc</span>
+<span class="go">|   |-- baselibc</span>
+<span class="go">|   |-- nano</span>
+<span class="go">|   |-- pkg.yml</span>
+<span class="go">|   `-- syscfg.yml</span>
+<span class="go">|-- man-pages.conf</span>
+<span class="go">|-- mgmt</span>
+<span class="go">|   |-- image_header</span>
+<span class="go">|   |-- imgmgr</span>
+<span class="go">|   |-- mcumgr</span>
+<span class="go">|   |-- mgmt</span>
+<span class="go">|   |-- newtmgr</span>
+<span class="go">|   |-- oicmgr</span>
+<span class="go">|   `-- smp</span>
+<span class="go">|-- net</span>
+<span class="go">|   |-- cellular</span>
+<span class="go">|   |-- ip</span>
+<span class="go">|   |-- lora</span>
+<span class="go">|   |-- mqtt</span>
+<span class="go">|   |-- oic</span>
+<span class="go">|   |-- osdp</span>
+<span class="go">|   `-- wifi</span>
+<span class="go">|-- repository.yml</span>
+<span class="go">|-- sys</span>
+<span class="go">|   |-- config</span>
+<span class="go">|   |-- console</span>
+<span class="go">|   |-- coredump</span>
+<span class="go">|   |-- defs</span>
+<span class="go">|   |-- fault</span>
+<span class="go">|   |-- flash_map</span>
+<span class="go">|   |-- id</span>
+<span class="go">|   |-- log</span>
+<span class="go">|   |-- metrics</span>
+<span class="go">|   |-- mfg</span>
+<span class="go">|   |-- reboot</span>
+<span class="go">|   |-- shell</span>
+<span class="go">|   |-- stats</span>
+<span class="go">|   |-- sys</span>
+<span class="go">|   |-- sysdown</span>
+<span class="go">|   |-- sysinit</span>
+<span class="go">|   `-- sysview</span>
+<span class="go">|-- targets</span>
+<span class="go">|   |-- coverity</span>
+<span class="go">|   `-- unittest</span>
+<span class="go">|-- test</span>
+<span class="go">|   |-- crash_test</span>
+<span class="go">|   |-- flash_test</span>
+<span class="go">|   |-- i2c_scan</span>
+<span class="go">|   |-- mtest</span>
+<span class="go">|   |-- runtest</span>
+<span class="go">|   |-- spiflash_stress_test</span>
+<span class="go">|   `-- testutil</span>
+<span class="go">|-- time</span>
+<span class="go">|   |-- datetime</span>
+<span class="go">|   |-- timepersist</span>
+<span class="go">|   `-- timesched</span>
+<span class="go">|-- tools</span>
+<span class="go">|   |-- README.md</span>
+<span class="go">|   |-- mynewt-format-setup.sh</span>
+<span class="go">|   |-- mynewt-format.py</span>
+<span class="go">|   `-- mynewt_style</span>
+<span class="go">|-- util</span>
+<span class="go">|   |-- bit_set</span>
+<span class="go">|   |-- cbmem</span>
+<span class="go">|   |-- cmdarg</span>
+<span class="go">|   |-- coremark</span>
+<span class="go">|   |-- crc</span>
+<span class="go">|   |-- debounce</span>
+<span class="go">|   |-- easing</span>
+<span class="go">|   |-- mem</span>
+<span class="go">|   |-- parse</span>
+<span class="go">|   |-- parse_arg</span>
+<span class="go">|   |-- ring_buffer</span>
+<span class="go">|   |-- rwlock</span>
+<span class="go">|   |-- scfg</span>
+<span class="go">|   |-- static_task</span>
+<span class="go">|   |-- stream</span>
+<span class="go">|   |-- streamer</span>
+<span class="go">|   `-- taskpool</span>
+<span class="go">`-- version.yml</span>
 
-<span class="go">131 directories, 14 files</span>
+<span class="go">165 directories, 22 files</span>
 </pre></div>
 </div>
 </section>
@@ -602,15 +652,12 @@ example, run the following command to test the <code class="docutils literal not
 the <code class="docutils literal notranslate"><span class="pre">apache-mynewt-core</span></code> repo:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span><span class="nb">test</span><span class="w"> </span>@apache-mynewt-core/sys/config
 <span class="go">Testing package @apache-mynewt-core/sys/config/selftest-fcb</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/tinycrypt/src/aes_decrypt.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/tinycrypt/src/aes_encrypt.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/tinycrypt/src/cbc_mode.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/tinycrypt/src/ccm_mode.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/tinycrypt/src/cmac_mode.c</span>
 <span class="go">...</span>
 
-<span class="go">Linking ~/dev/myproj/bin/targets/unittest/sys_config_selftest-fcb/app/sys/config/selftest-fcb/sys_config_selftest-fcb.elf</span>
-<span class="go">Executing test: ~/dev/myproj/bin/targets/unittest/sys_config_selftest-fcb/app/sys/config/selftest-fcb/sys_config_selftest-fcb.elf</span>
+<span class="go">Linking ~/dev/myproj/bin/targets/unittest/sys_config_selftest-fcb/app/@apache-mynewt-core/sys/config/selftest-fcb/@apache-mynewt-core_sys_config_selftest-fcb.elf</span>
+<span class="go">Executing test: ~/dev/myproj/bin/targets/unittest/sys_config_selftest-fcb/app/@apache-mynewt-core/sys/config/selftest-fcb/@apache-mynewt-core_sys_config_selftest-fcb.elf</span>
+<span class="go">Testing package @apache-mynewt-core/sys/config/selftest-fcb2</span>
+<span class="go">...</span>
 <span class="go">Testing package @apache-mynewt-core/sys/config/selftest-nffs</span>
 <span class="go">Compiling repos/apache-mynewt-core/encoding/base64/src/hex.c</span>
 <span class="go">Compiling repos/apache-mynewt-core/fs/fs/src/fs_cli.c</span>
@@ -626,34 +673,29 @@ the <code class="docutils literal notranslate"><span class="pre">apache-mynewt-c
 
 <span class="go">...</span>
 
-<span class="go">Linking ~/dev/myproj/bin/targets/unittest/sys_config_selftest-nffs/app/sys/config/selftest-nffs/sys_config_selftest-nffs.elf</span>
-<span class="go">Executing test: ~/dev/myproj/bin/targets/unittest/sys_config_selftest-nffs/app/sys/config/selftest-nffs/sys_config_selftest-nffs.elf</span>
-<span class="go">Passed tests: [sys/config/selftest-fcb sys/config/selftest-nffs]</span>
+<span class="go">Linking ~/dev/myproj/bin/targets/unittest/sys_config_selftest-nffs/app/@apache-mynewt-core/sys/config/selftest-nffs/@apache-mynewt-core_sys_config_selftest-nffs.elf</span>
+<span class="go">Executing test: ~/dev/myproj/bin/targets/unittest/sys_config_selftest-nffs/app/@apache-mynewt-core/sys/config/selftest-nffs/@apache-mynewt-core_sys_config_selftest-nffs.elf</span>
+<span class="go">Passed tests: [sys/config/selftest-fcb sys/config/selftest-fcb2 sys/config/selftest-nffs]</span>
 <span class="go">All tests passed</span>
 </pre></div>
 </div>
-<p><strong>Note:</strong> If you installed the latest gcc using homebrew on your Mac,
-you are probably running gcc-6. Make sure you change the compiler.yml
-configuration to specify that you are using gcc-6 (See <a class="reference internal" href="native_install/native_tools.html"><span class="doc">Installing Native Toolchain</span></a>). You can also
-downgrade your installation to gcc-5 and use the default gcc compiler configuration for MyNewt:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>brew<span class="w"> </span>uninstall<span class="w"> </span>gcc-6
-<span class="gp">$ </span>brew<span class="w"> </span>link<span class="w"> </span>gcc-5
-</pre></div>
-</div>
-<p><strong>Note:</strong> If you are running the standard gcc for 64-bit machines, it
-does not support 32-bit. In that case you will see compilation errors.
-You need to install multilib gcc (e.g. gcc-multilib if you running on a
-64-bit Ubuntu).
-<strong>Note:</strong> Running <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">test</span> <span class="pre">all</span></code> within Docker Container can take
+<p><strong>Note:</strong> The <code class="docutils literal notranslate"><span class="pre">selftest-nffs</span></code> test prints warnings that NFFS settings are
+deprecated. They are expected: NFFS is deprecated since release 1.16.0 and is
+still tested until it is removed.</p>
+<p><strong>Note:</strong> If you installed gcc using homebrew on your Mac, make sure
+the compiler.yml configuration specifies the installed gcc version (see
+<a class="reference internal" href="native_install/native_tools.html"><span class="doc">Installing Native Toolchain</span></a>).</p>
+<p><strong>Note:</strong> Running <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">test</span> <span class="pre">all</span></code> within Docker Container can take
 a long time.</p>
 <p>To test all the packages in a project, specify <code class="docutils literal notranslate"><span class="pre">all</span></code> instead of the
-package name.</p>
+package name. The set of tested packages depends on the versions of the
+repositories in your project; the output below is from the master branch.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span><span class="nb">test</span><span class="w"> </span>all
 <span class="go">Testing package @apache-mynewt-core/crypto/mbedtls/selftest</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/mbedtls/src/aesni.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/mbedtls/src/aria.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/mbedtls/src/arc4.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/crypto/mbedtls/src/aes.c</span>
+<span class="go">Compiling repos/mbedtls/library/aes.c</span>
+<span class="go">Compiling repos/mbedtls/library/aesce.c</span>
+<span class="go">Compiling repos/mbedtls/library/aesni.c</span>
+<span class="go">Compiling repos/mbedtls/library/aria.c</span>
 
 <span class="go">...</span>
 
@@ -664,7 +706,7 @@ package name.</p>
 
 <span class="go">Linking ~/dev/myproj/bin/targets/unittest/boot_boot_serial_test/app/@mcuboot/boot/boot_serial/test/@mcuboot_boot_boot_serial_test.elf</span>
 <span class="go">Executing test: ~/dev/myproj/bin/targets/unittest/boot_boot_serial_test/app/@mcuboot/boot/boot_serial/test/@mcuboot_boot_boot_serial_test.elf</span>
-<span class="go">Passed tests: [crypto/mbedtls/selftest encoding/base64/selftest encoding/cborattr/selftest encoding/json/selftest fs/fcb/selftest fs/fcb2/selftest fs/nffs/selftest hw/drivers/flash/enc_flash/selftest hw/drivers/trng/trng_sw/selftest hw/sensor/selftest kernel/os/selftest net/ip/mn_socket/selftest net/oic/selftest sys/config/selftest-fcb sys/config/selftest-nffs sys/flash_map/selftest sys/log/full/selftest/align1 sys/log/full/selftest/align2 sys/log/full/selftest/align4 sys/log/full/selftest/align8 sys/log/full/selftest/fcb_bookmarks sys/log/modlog/selftest util/cbmem/selftest util/debounce/selftest util/rwlock/selftest cborattr/test nimble/controller/test nimble/host/test boot/boot_serial/test]</span>
+<span class="go">Passed tests: [crypto/mbedtls/selftest encoding/base62/selftest encoding/base64/selftest encoding/cborattr/test encoding/json/selftest encoding/tinycbor/test fs/fcb/selftest fs/fcb2/selftest fs/fs/selftest fs/nffs/selftest hw/drivers/flash/enc_flash/selftest hw/drivers/trng/trng_sw/selftest hw/sensor/selftest kernel/os/selftest libc/baselibc/selftest mgmt/mcumgr/mgmt/selftest net/ip/mn_socket/selftest net/mqtt/coremqtt/selftest net/oic/selftest sys/config/selftest-fcb sys/config/selftest-fcb2 sys/config/selftest-nffs sys/flash_map/selftest sys/log/full/selftest/align1 sys/log/full/selftest/align1_imghash sys/log/full/selftest/align2 sys/log/full/selftest/align4 sys/log/full/selftest/align8 sys/log/full/selftest/fcb2_align1 sys/log/full/selftest/fcb2_bookmarks sys/log/full/selftest/fcb2_watermarks sys/log/full/selftest/fcb_bookmarks sys/log/full/selftest/fcb_bookmarks_mixed sys/log/full/selftest/perlogidx sys/log/modlog/selftest sys/log/modlog/selftest/static sys/shell/selftest util/cbmem/selftest util/debounce/selftest util/rwlock/selftest nimble/controller/test nimble/host/audio/test nimble/host/test boot/boot_serial/test]</span>
 <span class="go">All tests passed</span>
 </pre></div>
 </div>
@@ -679,18 +721,18 @@ on Mynewt’s simulated hardware.</p>
 <p>To build the simulated blinky application, run <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">build</span> <span class="pre">my_blinky_sim</span></code>:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>newt<span class="w"> </span>build<span class="w"> </span>my_blinky_sim
 <span class="go">Building target targets/my_blinky_sim</span>
-<span class="go">Compiling repos/apache-mynewt-core/hw/hal/src/hal_common.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/hw/drivers/uart/src/uart.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/hw/hal/src/hal_flash.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/hw/bsp/native/src/hal_bsp.c</span>
-<span class="go">Compiling repos/apache-mynewt-core/hw/drivers/uart/uart_hal/src/uart_hal.c</span>
 <span class="go">Compiling apps/blinky/src/main.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/hw/bsp/native/src/hal_bsp.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/hw/drivers/uart/src/uart.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/hw/drivers/uart/uart_hal/src/uart_hal.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/hw/hal/src/hal_common.c</span>
+<span class="go">Compiling repos/apache-mynewt-core/hw/hal/src/hal_flash.c</span>
 
 <span class="go">...</span>
 
-<span class="go">Archiving sys_mfg.a</span>
-<span class="go">Archiving sys_sysinit.a</span>
-<span class="go">Archiving util_mem.a</span>
+<span class="go">Archiving @apache-mynewt-core_sys_sysinit.a</span>
+<span class="go">Archiving @apache-mynewt-core_util_mem.a</span>
+<span class="go">Archiving @apache-mynewt-core_util_rwlock.a</span>
 <span class="go">Linking ~/dev/myproj/bin/targets/my_blinky_sim/app/apps/blinky/blinky.elf</span>
 <span class="go">Target successfully built: targets/my_blinky_sim</span>
 </pre></div>
@@ -702,7 +744,8 @@ on Mynewt’s simulated hardware.</p>
 LED blink.</p>
 <p>If you natively install the toolchain execute the binary directly:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>./bin/targets/my_blinky_sim/app/apps/blinky/blinky.elf
-<span class="go">hal_gpio set pin  1 to 0</span>
+<span class="go">uart0 at /dev/pts/5</span>
+<span class="go">hal_gpio set pin  1 to 1hal_gpio set pin  1 to 0hal_gpio set pin  1 to 1</span>
 </pre></div>
 </div>
 <p>If you are using newt docker, use <code class="docutils literal notranslate"><span class="pre">newt</span> <span class="pre">run</span></code> to run the simulated binary.

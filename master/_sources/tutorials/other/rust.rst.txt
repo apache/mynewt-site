@@ -296,3 +296,10 @@ You now have a firmware where the application is written in Rust. It is nicely
 integrated into newt builder. However it still needs some work: it misses safe
 Rust wrappers for the mynewt libraries and there are some magic constants that
 need to be moved to a better location.
+
+A more complete version of this application is available in the
+apache-mynewt-core repository as ``@apache-mynewt-core/apps/rust_blinky``.
+It uses ``bindgen`` to generate the bindings to the Mynewt C API (so the
+constants such as ``LED_BLINK_PIN`` come from the BSP), supports Cortex-M33
+targets, and builds the Rust code in release mode for non-debug build
+profiles.

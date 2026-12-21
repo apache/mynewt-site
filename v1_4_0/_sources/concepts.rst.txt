@@ -54,10 +54,17 @@ A couple of things to note in the project definition:
 -  ``repository.apache-mynewt-core``: Defines the repository information
    for the ``apache-mynewt-core`` repository.
 
--  ``vers=1-latest``: Defines the repository version. This string will
-   use the latest stable version in the 'Master' github branch. To use
-   the latest version in the master branch, just change it to
-   ``vers=0-dev``. Note that this branch might not be stable.
+-  ``vers=1-latest``: Defines the repository version. This string
+   selects the newest 1.x release of the repository. A specific release
+   can be selected with its version number, e.g. ``vers=1.16.0``. To use
+   the latest code from the master branch, change it to ``vers=0.0.0``
+   (or its alias ``vers=0-dev``). Note that this branch might not be
+   stable.
+
+-  ``project.repositories.allowed`` and ``project.repositories.ignored``
+   (optional): Limit which repositories, including dependencies pulled
+   in by other repositories, newt downloads and uses. This is useful to
+   skip vendor SDKs for MCUs that the project does not use.
 
 Repositories are versioned collections of packages.
 
@@ -70,8 +77,11 @@ throughout the system by using the ``@`` specifier.
 By default, the ``@apache-mynewt-core`` repository is included in every
 project. Apache Mynewt Core contains all the base functionality of the
 Apache Mynewt Operating System, including the Real Time Kernel,
-Bluetooth Networking Stack, Flash File System, Console, Shell and
-Bootloader.
+Hardware Abstraction Layer, drivers, Flash File Systems, Console and
+Shell. The Bluetooth Networking Stack (``@apache-mynewt-nimble``) and
+the Bootloader (``@mcuboot``) are maintained in separate repositories
+which are pulled in automatically as dependencies of
+``@apache-mynewt-core``.
 
 *NOTE:* Any project can be converted into a repository by providing it
 with a ``repository.yml`` file and putting it up onto Github. More
@@ -103,9 +113,10 @@ directory. Here is a sample ``pkg.yml`` file for the blinky applicaton:
     pkg.keywords:
 
     pkg.deps:
-        - "@apache-mynewt-core/libs/os"
+        - "@apache-mynewt-core/kernel/os"
         - "@apache-mynewt-core/hw/hal"
-        - "@apache-mynewt-core/libs/console/full"
+        - "@apache-mynewt-core/sys/console"
+        - "@apache-mynewt-core/sys/log"
 
 Packages have a few features worth noting:
 
@@ -136,7 +147,8 @@ at the base of your project. Most targets consist of:
 
 -  ``app``: The application to build.
 -  ``bsp``: The board support package to combine with that application
--  ``build_profile``: Either ``debug`` or ``optimized``.
+-  ``build_profile``: Any build profile defined by the compiler package,
+   e.g. ``default``, ``debug``, ``optimized`` or ``speed``.
 
 Targets can also have additional items specified, including:
 
@@ -166,16 +178,26 @@ issuing:
       create      Create a target
       delete      Delete target
       dep         View target's dependency graph
+      depviz      Output dependency graph in DOT format
+      env         Print target environmental variables
+      info        Show packages with global cflags
+      list        List available targets
+      logcfg      View a target's log configuration
       revdep      View target's reverse-dependency graph
+      revdepviz   Output reverse-dependency graph in DOT format
       set         Set target configuration variable
       show        View target configuration variables
+      sysdown     View a target's sysdown configuration
+      sysinit     View a target's sysinit configuration
 
     Global Flags:
+          --escape            Apply Windows escapes to shell commands
       -h, --help              Help for newt commands
-      -j, --jobs int          Number of concurrent build jobs (default 2)
+      -j, --jobs int          Number of concurrent build jobs (0 = number of CPUs) (default 8)
       -l, --loglevel string   Log level (default "WARN")
       -o, --outfile string    Filename to tee output to
       -q, --quiet             Be quiet; only display error output
+          --shallow int       Use shallow clone for git repositories up to specified number of commits
       -s, --silent            Be silent; don't output anything
       -v, --verbose           Enable verbose output when executing commands
 
@@ -190,15 +212,15 @@ Additional help topics:
 
     $ newt target config show <target-name>
     ...
-    * PACKAGE: sys/stats
+    * PACKAGE: sys/stats/full
       * Setting: STATS_CLI
         * Description: Expose the "stat" shell command.
         * Value: 0
       * Setting: STATS_NAMES
         * Description: Include and report the textual name of each statistic.
         * Value: 0
-      * Setting: STATS_NEWTMGR
-        * Description: Expose the "stat" newtmgr command.
+      * Setting: STATS_MGMT
+        * Description: Enable stats management over SMP
         * Value: 0
     ...
     $

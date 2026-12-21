@@ -23,7 +23,7 @@ complete the
 guide and the
 :doc:`Blinky <../blinky/arduino_zero>`
 tutorial. Furthermore, it may be helpful to take a peek at the :doc:`task
-documentation <../../../os/core_os/task/task>` for
+documentation <../../os/core_os/task/task>` for
 additional insights.
 
 Equipment
@@ -51,11 +51,12 @@ Default Main Task
 -----------------
 
 During Mynewt system startup, Mynewt creates a default main task and
-executes the application ``main()`` function in the context of this
-task. The main task priority defaults to 127 and can be configured with
+executes the application ``mynewt_main()`` function in the context of
+this task. (Older applications name this function ``main()``; that name
+is still accepted.) The main task priority defaults to 127 and can be configured with
 the ``OS_MAIN_TASK_PRIO`` system configuration setting.
 
-The blinky application only has the ``main`` task. The ``main()``
+The blinky application only has the ``main`` task. The ``mynewt_main()``
 function executes an infinite loop that toggles the led and sleeps for
 one second. 
 
@@ -170,14 +171,14 @@ our main function clean.
        return 0;
    }
 
-Add the call to ``init_tasks()`` in ``main()`` before the ``while``
-loop:
+Add the call to ``init_tasks()`` in ``mynewt_main()`` before the
+``while`` loop:
 
 .. code-block:: c
 
 
    int
-   main(int argc, char **argv)
+   mynewt_main(int argc, char **argv)
    {
 
            ...
@@ -211,7 +212,7 @@ mytask:
 .. code-block:: c
 
    /* My Task */
-   struct os_task mytask
+   struct os_task mytask;
    /* My Task Stack */
    #define MYTASK_STACK_SIZE OS_STACK_ALIGN(256)
    os_stack_t mytask_stack[MYTASK_STACK_SIZE];
@@ -267,7 +268,7 @@ which is defined in the MCU, by the number of seconds we wish to delay.
        hal_gpio_init_out(g_led_pin, 1);
 
        while (1) {
-           t = os_sched_get_current_t:ask();
+           t = os_sched_get_current_task();
            assert(t->t_func == work_task_handler);
            /* Do work... */
            int i;
@@ -280,7 +281,7 @@ which is defined in the MCU, by the number of seconds we wish to delay.
    }
 
 In order to notice the LED changing, modify the time delay in
-``main()`` to blink at a higher frequency.
+``mynewt_main()`` to blink at a higher frequency.
 
 .. code-block:: c
 
@@ -288,7 +289,7 @@ In order to notice the LED changing, modify the time delay in
 
 Before we run the app, let’s predict the behavior. With the newest
 additions to ``work_task_handler()``, our first action will be to sleep
-for three seconds. This allows the ``main`` task, running ``main()``, to
+for three seconds. This allows the ``main`` task, running ``mynewt_main()``, to
 take over the CPU and blink to its heart’s content. After three seconds,
 ``work_task`` will wake up and be made *ready to run*. This causes it to
 preempt the ``main`` task. The LED will then remain lit for a short

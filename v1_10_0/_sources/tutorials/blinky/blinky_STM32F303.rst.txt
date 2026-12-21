@@ -41,7 +41,7 @@ re-use that project.
     $ mkdir ~/dev
     $ cd ~/dev
     $ newt new myproj
-    Downloading project skeleton from apache/incubator-mynewt-blinky...
+    Downloading project skeleton from apache/mynewt-blinky...
     Installing skeleton in myproj...
     Project myproj successfully created.
 
@@ -52,21 +52,18 @@ re-use that project.
 Install dependencies
 ~~~~~~~~~~~~~~~~~~~~
 
-Now you can install this into the project using:
+Now you can install the project dependencies using:
 
 ::
 
-    $ newt install -v 
-    Downloading repository description for apache-mynewt-core... success!
-    ...
-    apache-mynewt-core successfully installed version 0.7.9-none
-    ...
-    Downloading repository description for mynewt_stm32f3... success!
-    Downloading repository mynewt_stm32f3 
-    ...
-    Resolving deltas: 100% (65/65), done.
-    Checking connectivity... done.
-    mynewt_stm32f3 successfully installed version 0.0.0-none
+    $ newt upgrade
+    Upgrading apache-mynewt-core to version 1.16.0
+    Upgrading apache-mynewt-nimble to version 1.11.0
+    Upgrading mcuboot to version 2.5.0
+
+The STM32F3-Discovery BSP (``hw/bsp/stm32f3discovery``) is part of the
+``apache-mynewt-core`` repository, so no additional repositories are
+needed.
 
 Create targets
 ~~~~~~~~~~~~~~
@@ -109,16 +106,18 @@ To build the images, use the ``newt build`` command below.
 ::
 
     $ newt build stmf3_blinky
+    Building target targets/stmf3_blinky
        ...
-    Archiving stm32f3discovery.a
-    Linking blinky.elf
-    App successfully built: ~/dev/myproj/bin/stmf3_blinky/apps/blinky/blinky.elf
+    Archiving @apache-mynewt-core_hw_bsp_stm32f3discovery.a
+       ...
+    Linking ~/dev/myproj/bin/targets/stmf3_blinky/app/apps/blinky/blinky.elf
+    Target successfully built: targets/stmf3_blinky
 
     $ newt build stmf3_boot
-    Compiling log_shell.c
-    Archiving log.a
-    Linking boot.elf
-    App successfully built: ~/dev/myproj/bin/stmf3_boot/apps/boot/boot.elf
+    Building target targets/stmf3_boot
+       ...
+    Linking ~/dev/myproj/bin/targets/stmf3_boot/app/@mcuboot/boot/mynewt/mynewt.elf
+    Target successfully built: targets/stmf3_boot
 
 Sign and create the blinky application image
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -130,8 +129,7 @@ we assign this image an arbitrary version ``1.2.3``.
 .. code-block:: console
 
     $ newt create-image stmf3_blinky 1.2.3
-    App image successfully generated: ~/dev/myproj/bin/stmf3_blinky/apps/blinky/blinky.img
-    Build manifest:~/dev/myproj/bin/stmf3_blinky/apps/blinky/manifest.json
+    App image successfully generated: ~/dev/myproj/bin/targets/stmf3_blinky/app/apps/blinky/blinky.img
 
 Configure the hardware
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -155,6 +153,13 @@ board.
 
     $ newt -v load stmf3_boot
     $ newt -v load stmf3_blinky
+
+By default the images are loaded with OpenOCD (the BSP sets
+``MYNEWT_DOWNLOADER: openocd``). To use a different tool, override the
+``MYNEWT_DOWNLOADER`` setting in your targets, for example
+``newt target amend stmf3_blinky syscfg=MYNEWT_DOWNLOADER=stflash``.
+Supported values include ``openocd``, ``jlink``, ``stflash`` and
+``stm32_programmer_cli``.
 
 Watch the LED blink
 ~~~~~~~~~~~~~~~~~~~

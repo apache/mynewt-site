@@ -64,7 +64,7 @@ already initializes the driver, so we can use it directly in our the application
 Let's extend the application with the following code:
 
 .. code-block:: c
-    :emphasize-lines: 1-2, 10-11, 20-22, 33-35, 37-39
+    :emphasize-lines: 1-2, 10-11, 20-22, 33-35, 37-38
 
     #include "sgm4056/sgm4056.h"
     #include "console/console.h"
@@ -72,7 +72,7 @@ Let's extend the application with the following code:
     ...
 
     int
-    main(int argc, char **argv)
+    mynewt_main(int argc, char **argv)
     {
         int rc;
         struct sgm4056_dev *charger;
@@ -104,7 +104,6 @@ Let's extend the application with the following code:
 
             /* Print charger state */
             console_printf("Charger state = %i\n", charger_status);
-            console_flush();
         }
         assert(0);
 
@@ -136,11 +135,16 @@ Let's run this code on the device and watch the output of the console:
     Charger state = 2
     ...
 
-.. warning::
-   
-   Currently the PineTime BSP doesn't support the serial console properly. 
-   Therefore you need to setup ARM semihosting manually in the application to
-   make these instructions work. These step are beyond the scope of this tutorial.
+.. note::
+
+   The PineTime BSP has no serial console; it enables the ARM semihosting
+   console (``CONSOLE_SEMIHOSTING: 1``) instead, so the output is shown by the
+   debugger started by ``newt run``. The semihosting console buffers the
+   output (``CONSOLE_SEMIHOSTING_TX_BUF_SIZE``, 128 bytes by default) and
+   sends it from the default event queue. Because this loop does not process
+   the default event queue, the output appears in chunks when the buffer is
+   full. The last version of the application in this tutorial processes the
+   default event queue, and its output is shown right away.
 
 If you connect or disconnect the charger input, you will see the number changes. 
 However it is not yet clear what the number actually means. Let's make that 
@@ -173,13 +177,12 @@ output more useful:
 
     ...
 
-    main(int argc, char **argv)
+    mynewt_main(int argc, char **argv)
     {
     ...
 
         /* Print charger state */
         console_printf("Charger state = %s\n", get_charger_status_string(charger_status));
-        console_flush();
 
     ...
     }
@@ -217,7 +220,7 @@ Charge control works with callbacks for reporting the status. Let's start with
 adding our callback to the application.
 
 .. code-block:: c
-    :emphasize-lines: 1, 5-16
+    :emphasize-lines: 1, 5-15
 
     #include "charge-control/charge_control.h"
 
@@ -231,7 +234,6 @@ adding our callback to the application.
             charge_control_status_t charger_status = *(charge_control_status_t*)(data);
 
             console_printf("Charger state = %s\n", get_charger_status_string(charger_status));
-            console_flush();
         }
         return 0;
     }
@@ -249,13 +251,13 @@ of the type of data. This callback can only handle status data of type
 ``CHARGE_CONTROL_TYPE_STATUS``. After checking that, we convert the data to the 
 correct type and print it like in the previous section.
 
-Now we need to change the ``main`` function to actually call the callback:
+Now we need to change the ``mynewt_main`` function to actually call the callback:
 
 .. code-block:: c
     :emphasize-lines: 5, 9-11, 16-20
 
     int
-    main(int argc, char **argv)
+    mynewt_main(int argc, char **argv)
     {
         int rc;
         struct charge_control *charger;
@@ -313,7 +315,7 @@ requires a few small changes to our application:
     ...
 
     int
-    main(int argc, char **argv)
+    mynewt_main(int argc, char **argv)
     {
         int rc;
         struct charge_control *charger;

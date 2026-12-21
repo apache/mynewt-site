@@ -8,7 +8,7 @@ communication.
 To support over-the-air image upgrade over BLE, a device must be running
 a Mynewt application that has newtmgr image management over BLE
 transport enabled. For this tutorial, we use the
-:doc:`bleprph <../ble/bleprph//bleprph-sections/bleprph-app>` application, which
+:doc:`bleprph <../ble/bleprph/bleprph-sections/bleprph-app>` application, which
 includes image management over BLE functionality, on an nRF52-DK board.
 If you prefer to use a different BLE application, see :doc:`Enable Newt
 Manager in any app <add_newtmgr>` to enable newtmgr
@@ -33,6 +33,8 @@ Ensure that you meet the following prerequisites:
 -  Have a Nordic nRF52-DK Development Kit - PCA 10040
 -  Install the `Segger JLINK software and documentation
    pack <https://www.segger.com/jlink-software.html>`_.
+-  Install the Nordic nRF Command Line Tools (``nrfjprog``), which the
+   ``nordic_pca10040`` BSP uses to load images by default.
 -  Install the newt tool and toolchains (See :doc:`Setup & Get Started <../../get_started/index>`).
 -  Read the Mynewt OS :doc:`Concepts <../../concepts>`
    section.
@@ -116,13 +118,13 @@ upload the new image. You can upload a different image.
 .. code-block:: console
 
    $ newt create-image myperiph 2.0.0
-   App image succesfully generated: ~/dev/myproj/bin/targets/myperiph/app/apps/bleprph/bleprph.img
+   App image successfully generated: ~/dev/myproj/bin/targets/myperiph/app/@apache-mynewt-nimble/apps/bleprph/bleprph.img
 
 Run the ``newtmgr image upload`` command to upload the image:
 
 .. code-block:: console
 
-   $ newtmgr image upload -c mybleprph ~/dev/myproj/bin/targets/myperiph/app/apps/bleprph/bleprph.img
+   $ newtmgr image upload -c mybleprph ~/dev/myproj/bin/targets/myperiph/app/@apache-mynewt-nimble/apps/bleprph/bleprph.img
    215
    429
    642

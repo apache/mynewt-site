@@ -24,8 +24,9 @@ Overview
 repository. This app implements a simple BLE peripheral with the
 following properties:
 
--  Supports three services: GAP, GATT, and alert notification service
-   (ANS).
+-  Supports the following services: GAP, GATT, alert notification
+   service (ANS), device information service (DIS), a vendor-specific
+   security test service, and SMP (newtmgr) over BLE.
 -  Supports a single concurrent connection.
 -  Automatically advertises connectability when not connected to a
    central device.
