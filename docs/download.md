@@ -5,55 +5,55 @@ these [KEYS](https://downloads.apache.org/mynewt/KEYS).
 
 ### Latest Apache Mynewt Core OS Release
 
-*   Release Version: Apache Mynewt 1.15.0
-*   Release Date: July 21, 2026
-*   [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-1.15.0)
+*   Release Version: Apache Mynewt 1.16.0
+*   Release Date: December 21, 2026
+*   [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-1.16.0)
 *   Source downloads:
-    - Mynewt Core OS: [apache-mynewt-core-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-core-1.15.0.tgz)
-      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-core-1.15.0.tgz.asc)
-      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-core-1.15.0.tgz.sha512)
-    - Mynewt Blinky template application: [apache-mynewt-blinky-1.15.0.tgz  ](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-blinky-1.15.0.tgz)
-      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-blinky-1.15.0.tgz.asc)
-      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-blinky-1.15.0.tgz.sha512)
-    - Mynewt build and package management tool (newt): [apache-mynewt-newt-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-1.15.0.tgz)
-      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-1.15.0.tgz.asc)
-      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-1.15.0.tgz.sha512)
-    - Mynewt Manager tool (newtmgr): [apache-mynewt-newtmgr-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-1.15.0.tgz)
-      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-1.15.0.tgz.asc)
-      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-1.15.0.tgz.sha512)
-*   Binary downloads:
+    - Mynewt Core OS: [apache-mynewt-core-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-core-1.16.0.tgz)
+      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-core-1.16.0.tgz.asc)
+      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-core-1.16.0.tgz.sha512)
+    - Mynewt Blinky template application: [apache-mynewt-blinky-1.16.0.tgz  ](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-blinky-1.16.0.tgz)
+      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-blinky-1.16.0.tgz.asc)
+      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-blinky-1.16.0.tgz.sha512)
+    - Mynewt build and package management tool (newt): [apache-mynewt-newt-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-1.16.0.tgz)
+      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-1.16.0.tgz.asc)
+      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-1.16.0.tgz.sha512)
+    - Mynewt Manager tool (newtmgr): [apache-mynewt-newtmgr-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-1.16.0.tgz)
+      [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-1.16.0.tgz.asc)
+      [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-1.16.0.tgz.sha512)
+*   Binary downloads (on Intel Macs build newt and newtmgr from source):
     - Mynewt build and package management tool (newt):
-        - Linux 64bit: [apache-mynewt-newt-bin-linux-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-linux-1.15.0.tgz)
-          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-linux-1.15.0.tgz.asc)
-          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-linux-1.15.0.tgz.sha512)
-        - MacOS 64bit: [apache-mynewt-newt-bin-osx-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-osx-1.15.0.tgz)
-          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-osx-1.15.0.tgz.asc)
-          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-osx-1.15.0.tgz.sha512)
-        - Windows 64bit: [apache-mynewt-newt-bin-windows-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-windows-1.15.0.tgz)
-          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-windows-1.15.0.tgz.asc)
-          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newt-bin-windows-1.15.0.tgz.sha512)
+        - Linux (x86-64): [apache-mynewt-newt-bin-linux-amd64-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-linux-amd64-1.16.0.tgz)
+          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-linux-amd64-1.16.0.tgz.asc)
+          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-linux-amd64-1.16.0.tgz.sha512)
+        - macOS (Apple Silicon): [apache-mynewt-newt-bin-darwin-arm64-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-darwin-arm64-1.16.0.tgz)
+          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-darwin-arm64-1.16.0.tgz.asc)
+          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-darwin-arm64-1.16.0.tgz.sha512)
+        - Windows (x86-64): [apache-mynewt-newt-bin-windows-amd64-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-windows-amd64-1.16.0.tgz)
+          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-windows-amd64-1.16.0.tgz.asc)
+          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newt-bin-windows-amd64-1.16.0.tgz.sha512)
     - Mynewt Manager tool (newtmgr):
-        - Linux 64bit: [apache-mynewt-newtmgr-bin-linux-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-linux-1.15.0.tgz)
-          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-linux-1.15.0.tgz.asc)
-          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-linux-1.15.0.tgz.sha512)
-        - MacOS 64bit: [apache-mynewt-newtmgr-bin-osx-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-osx-1.15.0.tgz)
-          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-osx-1.15.0.tgz.asc)
-          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-osx-1.15.0.tgz.sha512)
-        - Windows 64bit: [apache-mynewt-newtmgr-bin-windows-1.15.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-windows-1.15.0.tgz)
-          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-windows-1.15.0.tgz.asc)
-          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.15.0/apache-mynewt-newtmgr-bin-windows-1.15.0.tgz.sha512)
+        - Linux (x86-64): [apache-mynewt-newtmgr-bin-linux-amd64-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-linux-amd64-1.16.0.tgz)
+          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-linux-amd64-1.16.0.tgz.asc)
+          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-linux-amd64-1.16.0.tgz.sha512)
+        - macOS (Apple Silicon): [apache-mynewt-newtmgr-bin-darwin-arm64-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-darwin-arm64-1.16.0.tgz)
+          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-darwin-arm64-1.16.0.tgz.asc)
+          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-darwin-arm64-1.16.0.tgz.sha512)
+        - Windows (x86-64): [apache-mynewt-newtmgr-bin-windows-amd64-1.16.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-windows-amd64-1.16.0.tgz)
+          [[PGP]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-windows-amd64-1.16.0.tgz.asc)
+          [[SHA512]](https://www.apache.org/dist/mynewt/apache-mynewt-1.16.0/apache-mynewt-newtmgr-bin-windows-amd64-1.16.0.tgz.sha512)
 
 ### Latest Apache Mynewt NimBLE (Bluetooth Stack) Release
 
 Mynewt's Bluetooth stack is now a separate release with a porting layer that allows it to be easily ported to another OS!
 
-*   Release Version: Apache NimBLE 1.10.0
-*   Release Date: July 21, 2026
-*   [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-NimBLE-1.10.0)
+*   Release Version: Apache NimBLE 1.11.0
+*   Release Date: December 21, 2026
+*   [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-NimBLE-1.11.0)
 *   Source downloads:
-    - [apache-mynewt-nimble-1.10.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-nimble-1.10.0/apache-mynewt-nimble-1.10.0.tgz)
-      [[PGP]](https://www.apache.org/dist/mynewt/apache-nimble-1.10.0/apache-mynewt-nimble-1.10.0.tgz.asc)
-      [[SHA512]](https://www.apache.org/dist/mynewt/apache-nimble-1.10.0/apache-mynewt-nimble-1.10.0.tgz.sha512)
+    - [apache-mynewt-nimble-1.11.0.tgz](https://www.apache.org/dyn/closer.lua/mynewt/apache-nimble-1.11.0/apache-mynewt-nimble-1.11.0.tgz)
+      [[PGP]](https://www.apache.org/dist/mynewt/apache-nimble-1.11.0/apache-mynewt-nimble-1.11.0.tgz.asc)
+      [[SHA512]](https://www.apache.org/dist/mynewt/apache-nimble-1.11.0/apache-mynewt-nimble-1.11.0.tgz.sha512)
 
 #### Fresh install
 
@@ -94,6 +94,7 @@ $ newt upgrade
 *   Apache Mynewt 1.12.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-1.12.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-mynewt-1.12.0)
 *   Apache Mynewt 1.13.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-1.13.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-mynewt-1.13.0)
 *   Apache Mynewt 1.14.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-1.14.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-mynewt-1.14.0)
+*   Apache Mynewt 1.15.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-1.15.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-mynewt-1.15.0)
 
 #### Apache Mynewt NimBLE (Bluetooth Stack)
 
@@ -107,6 +108,7 @@ $ newt upgrade
 *   Apache NimBLE 1.7.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-NimBLE-1.7.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-nimble-1.7.0)
 *   Apache NimBLE 1.8.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-NimBLE-1.8.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-nimble-1.8.0)
 *   Apache NimBLE 1.9.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-NimBLE-1.9.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-nimble-1.9.0)
+*   Apache NimBLE 1.10.0 [Release Notes](https://cwiki.apache.org/confluence/display/MYNEWT/RN-NimBLE-1.10.0), [Release Archive](https://archive.apache.org/dist/mynewt/apache-nimble-1.10.0)
 
 <br>
 <br>
